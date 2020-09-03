@@ -1,8 +1,10 @@
 const MOTION_SPEED = 0.01;
-const MAX_OFFSET = 0.1;
+const MAX_VELOCITY = 0.1;
+const MAX_OFFSET = 0.005;
 
-const pointsCount = Math.floor(3 + Math.random() * 500);
+const pointsCount = Math.floor(3 + Math.random() * 300);
 const points = Array.from({ length: pointsCount }, () => [Math.random(), Math.random()]);
+const velocities = Array.from({ length: pointsCount }, () => [0, 0]);
 const offsets = Array.from({ length: pointsCount }, () => [0, 0]);
 const triangles = Delaunay.triangulate(points);
 const canvas = document.querySelector("canvas");
@@ -22,6 +24,7 @@ const invalidate = () => {
     const w = window.innerWidth;
     const h = window.innerHeight;
     context.clearRect(0, 0, canvas.width, canvas.height);
+    context.strokeStyle = "rgba(0, 0, 0, 0.25)";
     for (let i = 0; i < triangles.length; i += 3) {
         const ix0 = triangles[i];
         const ix1 = triangles[i + 1];
@@ -38,14 +41,17 @@ const invalidate = () => {
 let prevTickTimestamp = Date.now();
 const tick = () => {
     const currentTickTimestamp = Date.now();
-    const delta = currentTickTimestamp - prevTickTimestamp;
+    const delta = (currentTickTimestamp - prevTickTimestamp) / 1000;
     prevTickTimestamp = currentTickTimestamp;
     for (let i = 0; i < pointsCount; i++) {
         const dxSign = Math.random() > 0.5 ? -1 : +1;
         const dySign = Math.random() > 0.5 ? -1 : +1;
-        const targetOffset = offsets[i];
-        targetOffset[0] = clamp(targetOffset[0] + dxSign * delta * 0.0001, -MAX_OFFSET, +MAX_OFFSET);
-        targetOffset[1] = clamp(targetOffset[1] + dySign * delta * 0.0001, -MAX_OFFSET, +MAX_OFFSET);
+        const velocity = velocities[i];
+        velocity[0] = clamp(velocity[0] + dxSign * delta, -MAX_VELOCITY, +MAX_VELOCITY);
+        velocity[1] = clamp(velocity[1] + dySign * delta, -MAX_VELOCITY, +MAX_VELOCITY);
+        const offset = offsets[i];
+        offset[0] = clamp(offset[0] + velocity[0] * delta, -MAX_OFFSET, +MAX_OFFSET);
+        offset[1] = clamp(offset[1] + velocity[1] * delta, -MAX_OFFSET, +MAX_OFFSET);
     }
     invalidate();
     requestAnimationFrame(tick);
