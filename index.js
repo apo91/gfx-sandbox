@@ -1,8 +1,14 @@
-const POINTS_COUNT = 200;
+const MOTION_SPEED = 0.01;
+const MAX_OFFSET = 0.1;
 
-const points = Array.from({ length: POINTS_COUNT }, () => [Math.random(), Math.random()]);
-
+const pointsCount = Math.floor(3 + Math.random() * 500);
+const points = Array.from({ length: pointsCount }, () => [Math.random(), Math.random()]);
+const offsets = Array.from({ length: pointsCount }, () => [0, 0]);
+const triangles = Delaunay.triangulate(points);
 const canvas = document.querySelector("canvas");
+
+const clamp = (val, lo, hi) =>
+    val < lo ? lo : val > hi ? hi : val;
 
 const resizeCanvas = () => {
     canvas.width = window.innerWidth;
@@ -13,22 +19,40 @@ const resizeCanvas = () => {
 
 const invalidate = () => {
     const context = canvas.getContext("2d");
-    const triangles = Delaunay.triangulate(points);
     const w = window.innerWidth;
     const h = window.innerHeight;
+    context.clearRect(0, 0, canvas.width, canvas.height);
     for (let i = 0; i < triangles.length; i += 3) {
+        const ix0 = triangles[i];
+        const ix1 = triangles[i + 1];
+        const ix2 = triangles[i + 2];
         context.beginPath();
-        context.moveTo(points[triangles[i]][0] * w, points[triangles[i]][1] * h);
-        context.lineTo(points[triangles[i + 1]][0] * w, points[triangles[i + 1]][1] * h);
-        context.lineTo(points[triangles[i + 2]][0] * w, points[triangles[i + 2]][1] * h);
-        context.lineTo(points[triangles[i]][0] * w, points[triangles[i]][1] * h);
+        context.moveTo((points[ix0][0] + offsets[ix0][0]) * w, (points[ix0][1] + offsets[ix0][1]) * h);
+        context.lineTo((points[ix1][0] + offsets[ix1][0]) * w, (points[ix1][1] + offsets[ix1][1]) * h);
+        context.lineTo((points[ix2][0] + offsets[ix2][0]) * w, (points[ix2][1] + offsets[ix2][1]) * h);
+        context.lineTo((points[ix0][0] + offsets[ix0][0]) * w, (points[ix0][1] + offsets[ix0][1]) * h);
         context.stroke();
     }
-    console.log("done");
 }
 
+let prevTickTimestamp = Date.now();
+const tick = () => {
+    const currentTickTimestamp = Date.now();
+    const delta = currentTickTimestamp - prevTickTimestamp;
+    prevTickTimestamp = currentTickTimestamp;
+    for (let i = 0; i < pointsCount; i++) {
+        const dxSign = Math.random() > 0.5 ? -1 : +1;
+        const dySign = Math.random() > 0.5 ? -1 : +1;
+        const targetOffset = offsets[i];
+        targetOffset[0] = clamp(targetOffset[0] + dxSign * delta * 0.0001, -MAX_OFFSET, +MAX_OFFSET);
+        targetOffset[1] = clamp(targetOffset[1] + dySign * delta * 0.0001, -MAX_OFFSET, +MAX_OFFSET);
+    }
+    invalidate();
+    requestAnimationFrame(tick);
+};
+
 resizeCanvas();
-invalidate();
+tick();
 
 window.addEventListener("resize", () => {
     resizeCanvas();
