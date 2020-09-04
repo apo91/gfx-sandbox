@@ -26,6 +26,7 @@ let state = {
     pointsCount: -1,
     points: null,
     velocities: null,
+    directions: null,
     offsets: null,
     triangles: null,
 };
@@ -33,6 +34,7 @@ let state = {
 state.pointsCount = Math.floor(3 + Math.random() * 300);
 state.points = Array.from({ length: state.pointsCount }, () => [Math.random(), Math.random()]);
 state.velocities = Array.from({ length: state.pointsCount }, () => [0, 0]);
+state.directions = Array.from({ length: state.pointsCount }, () => 0);
 state.offsets = Array.from({ length: state.pointsCount }, () => [0, 0]);
 state.triangles = Delaunay.triangulate(state.points);
 
@@ -95,7 +97,16 @@ const tick = () => {
             break;
         }
         case MOTION_TYPE.DIRECTION_CHANGE: {
-
+            for (let i = 0; i < state.pointsCount; i++) {
+                const ddSign = Math.random() > 0.5 ? -1 : +1;
+                state.directions[i] += ddSign * 10 * delta;
+                const alpha = state.directions[i];
+                const dx = Math.cos(alpha);
+                const dy = Math.sin(alpha);
+                const offset = state.offsets[i];
+                offset[0] = clamp(offset[0] + params.maxVelocity * dx * delta, -params.maxOffset, +params.maxOffset);
+                offset[1] = clamp(offset[1] + params.maxVelocity * dy * delta, -params.maxOffset, +params.maxOffset);
+            }
             break;
         }
     }
