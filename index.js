@@ -10,6 +10,9 @@ const elements = {
     maxOffset: document.querySelector("#max-offset"),
     maxVelocity: document.querySelector("#max-velocity"),
     mapLineLengthToProps: document.querySelector("#map-line-length-to-props"),
+    minOpacity: document.querySelector("#min-opacity"),
+    maxOpacity: document.querySelector("#max-opacity"),
+    opacityCutoffLength: document.querySelector("#opacity-cutoff-length"),
 };
 
 const roll = (lo, hi) => lo + Math.random() * (hi - lo);
@@ -20,12 +23,18 @@ let params = {
     maxVelocity: roll(0, 0.05),
     maxOffset: roll(0, 0.1),
     mapLineLengthToProps: rollVariant([true, false]),
+    minOpacity: roll(0, 0.5),
+    maxOpacity: roll(0.5, 1),
+    opacityCutoffLength: roll(0, 0.5),
 };
 
 elements.motionType.value = params.motionType;
 elements.maxOffset.value = params.maxOffset;
 elements.maxVelocity.value = params.maxVelocity;
 elements.mapLineLengthToProps.checked = params.mapLineLengthToProps;
+elements.minOpacity.value = params.minOpacity;
+elements.maxOpacity.value = params.maxOpacity;
+elements.opacityCutoffLength.value = params.opacityCutoffLength;
 
 let state = {
     pointsCount: -1,
@@ -57,10 +66,10 @@ const lineLengthToStrokeProps = (p1, off1, p2, off2, context) => {
     const dx = (p1[0] + off1[0]) - (p2[0] + off2[0]);
     const dy = (p1[1] + off1[1]) - (p2[1] + off2[1]);
     const length = Math.sqrt(dx * dx + dy * dy);
-    const maxLength = 0.2; // Math.sqrt(2);
-    const normLength = clamp(length, 0, maxLength) / maxLength;
-    const alpha = (1 - normLength) * 0.5;
-    context.strokeStyle = "rgba(0, 0, 0, " + alpha + ")";
+    const normLength = clamp(length, 0, params.opacityCutoffLength) / params.opacityCutoffLength;
+    // console.log(normLength);
+    const opacity = params.minOpacity + (1 - normLength) * (params.maxOpacity - params.minOpacity);
+    context.strokeStyle = "rgba(0, 0, 0, " + opacity + ")";
 };
 
 const draw = () => {
@@ -68,7 +77,7 @@ const draw = () => {
     const w = window.innerWidth;
     const h = window.innerHeight;
     context.clearRect(0, 0, elements.canvas.width, elements.canvas.height);
-    context.strokeStyle = "rgba(0, 0, 0, 0.25)";
+    // context.strokeStyle = "rgba(0, 0, 0, 0.25)";
     for (let i = 0; i < state.triangles.length; i += 3) {
         const ix0 = state.triangles[i];
         const ix1 = state.triangles[i + 1];
@@ -160,4 +169,18 @@ elements.maxVelocity.addEventListener("change", () => {
 
 elements.mapLineLengthToProps.addEventListener("change", () => {
     params.mapLineLengthToProps = elements.mapLineLengthToProps.checked;
+    console.log(params.mapLineLengthToProps);
 })
+
+elements.minOpacity.addEventListener("change", () => {
+    params.minOpacity = elements.minOpacity.value;
+});
+
+elements.maxOpacity.addEventListener("change", () => {
+    params.maxOpacity = elements.maxOpacity.value;
+});
+
+elements.opacityCutoffLength.addEventListener("change", () => {
+    params.opacityCutoffLength = elements.opacityCutoffLength.value;
+    console.log(params.opacityCutoffLength);
+});
