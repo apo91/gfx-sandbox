@@ -9,6 +9,7 @@ const elements = {
     motionType: document.querySelector("#motion-type"),
     maxOffset: document.querySelector("#max-offset"),
     maxVelocity: document.querySelector("#max-velocity"),
+    mapLineLengthToProps: document.querySelector("#map-line-length-to-props"),
 };
 
 const roll = (lo, hi) => lo + Math.random() * (hi - lo);
@@ -18,11 +19,13 @@ let params = {
     motionType: rollVariant(Object.values(MOTION_TYPE)),
     maxVelocity: roll(0, 0.05),
     maxOffset: roll(0, 0.1),
+    mapLineLengthToProps: rollVariant([true, false]),
 };
 
 elements.motionType.value = params.motionType;
 elements.maxOffset.value = params.maxOffset;
 elements.maxVelocity.value = params.maxVelocity;
+elements.mapLineLengthToProps.checked = params.mapLineLengthToProps;
 
 let state = {
     pointsCount: -1,
@@ -50,6 +53,16 @@ const resizeCanvas = () => {
     elements.canvas.style.height = window.innerHeight + "px";
 }
 
+const lineLengthToStrokeProps = (p1, off1, p2, off2, context) => {
+    const dx = (p1[0] + off1[0]) - (p2[0] + off2[0]);
+    const dy = (p1[1] + off1[1]) - (p2[1] + off2[1]);
+    const length = Math.sqrt(dx * dx + dy * dy);
+    const maxLength = 0.2; // Math.sqrt(2);
+    const normLength = clamp(length, 0, maxLength) / maxLength;
+    const alpha = (1 - normLength) * 0.5;
+    context.strokeStyle = "rgba(0, 0, 0, " + alpha + ")";
+};
+
 const draw = () => {
     const context = elements.canvas.getContext("2d");
     const w = window.innerWidth;
@@ -68,12 +81,15 @@ const draw = () => {
         const off2 = state.offsets[ix2];
         context.beginPath();
         context.moveTo((p0[0] + off0[0]) * w, (p0[1] + off0[1]) * h);
+        params.mapLineLengthToProps && lineLengthToStrokeProps(p0, off0, p1, off1, context);
         context.lineTo((p1[0] + off1[0]) * w, (p1[1] + off1[1]) * h);
+        params.mapLineLengthToProps && lineLengthToStrokeProps(p1, off1, p2, off2, context);
         context.lineTo((p2[0] + off2[0]) * w, (p2[1] + off2[1]) * h);
+        params.mapLineLengthToProps && lineLengthToStrokeProps(p2, off2, p0, off0, context);
         context.lineTo((p0[0] + off0[0]) * w, (p0[1] + off0[1]) * h);
         context.stroke();
     }
-}
+};
 
 let prevTickTimestamp = Date.now();
 const tick = () => {
@@ -141,3 +157,7 @@ elements.maxOffset.addEventListener("change", () => {
 elements.maxVelocity.addEventListener("change", () => {
     params.maxVelocity = elements.maxVelocity.value;
 });
+
+elements.mapLineLengthToProps.addEventListener("change", () => {
+    params.mapLineLengthToProps = elements.mapLineLengthToProps.checked;
+})
