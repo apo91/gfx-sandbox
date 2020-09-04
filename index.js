@@ -1,39 +1,66 @@
-const MOTION_SPEED = 0.01;
-const MAX_VELOCITY = 0.1;
-const MAX_OFFSET = 0.005;
+const MOTION_TYPE = {
+    BROWNIAN: "BROWNIAN",
+    FLUCTUATING_VELOCITY: "FLUCTUATING_VELOCITY",
+    DIRECTION_CHANGE: "DIRECTION_CHANGE",
+};
 
-const pointsCount = Math.floor(3 + Math.random() * 300);
-const points = Array.from({ length: pointsCount }, () => [Math.random(), Math.random()]);
-const velocities = Array.from({ length: pointsCount }, () => [0, 0]);
-const offsets = Array.from({ length: pointsCount }, () => [0, 0]);
-const triangles = Delaunay.triangulate(points);
-const canvas = document.querySelector("canvas");
+const elements = {
+    canvas: document.querySelector("canvas"),
+    motionType: document.querySelector("#motion-type"),
+    maxOffset: document.querySelector("#max-offset"),
+    maxVelocity: document.querySelector("#max-velocity"),
+};
+
+let params = {
+    motionType: MOTION_TYPE.FLUCTUATING_VELOCITY,
+    motionSpeed: 0.01,
+    maxVelocity: 0.1,
+    maxOffset: 0.005,
+};
+
+elements.motionType.value = params.motionType;
+elements.maxOffset.value = params.maxOffset;
+elements.maxVelocity.value = params.maxVelocity;
+
+let state = {
+    pointsCount: -1,
+    points: null,
+    velocities: null,
+    offsets: null,
+    triangles: null,
+};
+
+state.pointsCount = Math.floor(3 + Math.random() * 300);
+state.points = Array.from({ length: state.pointsCount }, () => [Math.random(), Math.random()]);
+state.velocities = Array.from({ length: state.pointsCount }, () => [0, 0]);
+state.offsets = Array.from({ length: state.pointsCount }, () => [0, 0]);
+state.triangles = Delaunay.triangulate(state.points);
 
 const clamp = (val, lo, hi) =>
     val < lo ? lo : val > hi ? hi : val;
 
 const resizeCanvas = () => {
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
-    canvas.style.width = window.innerWidth + "px";
-    canvas.style.height = window.innerHeight + "px";
+    elements.canvas.width = window.innerWidth;
+    elements.canvas.height = window.innerHeight;
+    elements.canvas.style.width = window.innerWidth + "px";
+    elements.canvas.style.height = window.innerHeight + "px";
 }
 
-const invalidate = () => {
-    const context = canvas.getContext("2d");
+const draw = () => {
+    const context = elements.canvas.getContext("2d");
     const w = window.innerWidth;
     const h = window.innerHeight;
-    context.clearRect(0, 0, canvas.width, canvas.height);
+    context.clearRect(0, 0, elements.canvas.width, elements.canvas.height);
     context.strokeStyle = "rgba(0, 0, 0, 0.25)";
-    for (let i = 0; i < triangles.length; i += 3) {
-        const ix0 = triangles[i];
-        const ix1 = triangles[i + 1];
-        const ix2 = triangles[i + 2];
+    for (let i = 0; i < state.triangles.length; i += 3) {
+        const ix0 = state.triangles[i];
+        const ix1 = state.triangles[i + 1];
+        const ix2 = state.triangles[i + 2];
         context.beginPath();
-        context.moveTo((points[ix0][0] + offsets[ix0][0]) * w, (points[ix0][1] + offsets[ix0][1]) * h);
-        context.lineTo((points[ix1][0] + offsets[ix1][0]) * w, (points[ix1][1] + offsets[ix1][1]) * h);
-        context.lineTo((points[ix2][0] + offsets[ix2][0]) * w, (points[ix2][1] + offsets[ix2][1]) * h);
-        context.lineTo((points[ix0][0] + offsets[ix0][0]) * w, (points[ix0][1] + offsets[ix0][1]) * h);
+        context.moveTo((state.points[ix0][0] + state.offsets[ix0][0]) * w, (state.points[ix0][1] + state.offsets[ix0][1]) * h);
+        context.lineTo((state.points[ix1][0] + state.offsets[ix1][0]) * w, (state.points[ix1][1] + state.offsets[ix1][1]) * h);
+        context.lineTo((state.points[ix2][0] + state.offsets[ix2][0]) * w, (state.points[ix2][1] + state.offsets[ix2][1]) * h);
+        context.lineTo((state.points[ix0][0] + state.offsets[ix0][0]) * w, (state.points[ix0][1] + state.offsets[ix0][1]) * h);
         context.stroke();
     }
 }
@@ -43,17 +70,36 @@ const tick = () => {
     const currentTickTimestamp = Date.now();
     const delta = (currentTickTimestamp - prevTickTimestamp) / 1000;
     prevTickTimestamp = currentTickTimestamp;
-    for (let i = 0; i < pointsCount; i++) {
-        const dxSign = Math.random() > 0.5 ? -1 : +1;
-        const dySign = Math.random() > 0.5 ? -1 : +1;
-        const velocity = velocities[i];
-        velocity[0] = clamp(velocity[0] + dxSign * delta, -MAX_VELOCITY, +MAX_VELOCITY);
-        velocity[1] = clamp(velocity[1] + dySign * delta, -MAX_VELOCITY, +MAX_VELOCITY);
-        const offset = offsets[i];
-        offset[0] = clamp(offset[0] + velocity[0] * delta, -MAX_OFFSET, +MAX_OFFSET);
-        offset[1] = clamp(offset[1] + velocity[1] * delta, -MAX_OFFSET, +MAX_OFFSET);
+    switch (params.motionType) {
+        case MOTION_TYPE.BROWNIAN: {
+            for (let i = 0; i < state.pointsCount; i++) {
+                const dxSign = Math.random() > 0.5 ? -1 : +1;
+                const dySign = Math.random() > 0.5 ? -1 : +1;
+                const offset = state.offsets[i];
+                offset[0] = clamp(offset[0] + dxSign * delta, -params.maxOffset, +params.maxOffset);
+                offset[1] = clamp(offset[1] + dySign * delta, -params.maxOffset, +params.maxOffset);
+            }
+            break;
+        }
+        case MOTION_TYPE.FLUCTUATING_VELOCITY: {
+            for (let i = 0; i < state.pointsCount; i++) {
+                const dxSign = Math.random() > 0.5 ? -1 : +1;
+                const dySign = Math.random() > 0.5 ? -1 : +1;
+                const velocity = state.velocities[i];
+                velocity[0] = clamp(velocity[0] + dxSign * delta, -params.maxVelocity, +params.maxVelocity);
+                velocity[1] = clamp(velocity[1] + dySign * delta, -params.maxVelocity, +params.maxVelocity);
+                const offset = state.offsets[i];
+                offset[0] = clamp(offset[0] + velocity[0] * delta, -params.maxOffset, +params.maxOffset);
+                offset[1] = clamp(offset[1] + velocity[1] * delta, -params.maxOffset, +params.maxOffset);
+            }
+            break;
+        }
+        case MOTION_TYPE.DIRECTION_CHANGE: {
+
+            break;
+        }
     }
-    invalidate();
+    draw();
     requestAnimationFrame(tick);
 };
 
@@ -62,5 +108,17 @@ tick();
 
 window.addEventListener("resize", () => {
     resizeCanvas();
-    invalidate();
+    draw();
+});
+
+elements.motionType.addEventListener("change", () => {
+    params.motionType = elements.motionType.value;
+});
+
+elements.maxOffset.addEventListener("change", () => {
+    params.maxOffset = elements.maxOffset.value;
+});
+
+elements.maxVelocity.addEventListener("change", () => {
+    params.maxVelocity = elements.maxVelocity.value;
 });

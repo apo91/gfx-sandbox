@@ -10,6 +10,18 @@
 
 <body>
     <canvas></canvas>
+    <div id="controls">
+        <label for="motion-type">Motion type:</label>
+        <select name="motion-type" id="motion-type">
+            <option value="BROWNIAN">BROWNIAN</option>
+            <option value="FLUCTUATING_VELOCITY">FLUCTUATING_VELOCITY</option>
+            <option value="DIRECTION_CHANGE">DIRECTION_CHANGE</option>
+        </select>
+        <label for="max-offset">Max offset:</label>
+        <input id="max-offset" type="range" min="0" max="0.25" value="0.05" step="0.001">
+        <label for="max-velocity">Max velocity:</label>
+        <input id="max-velocity" type="range" min="0" max="0.25" value="0.05" step="0.001">
+    </div>
     <script src="delaunay.js"></script>
     <script src="index.js"></script>
 </body>
