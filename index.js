@@ -1,6 +1,6 @@
 const MOTION_TYPE = {
-    BROWNIAN: "BROWNIAN",
-    FLUCTUATING_VELOCITY: "FLUCTUATING_VELOCITY",
+    OFFSET_CHANGE: "OFFSET_CHANGE",
+    VELOCITY_CHANGE: "VELOCITY_CHANGE",
     DIRECTION_CHANGE: "DIRECTION_CHANGE",
 };
 
@@ -11,11 +11,13 @@ const elements = {
     maxVelocity: document.querySelector("#max-velocity"),
 };
 
+const roll = (lo, hi) => lo + Math.random() * (hi - lo);
+const rollVariant = (variants) => variants[Math.floor(Math.random() * variants.length)];
+
 let params = {
-    motionType: MOTION_TYPE.FLUCTUATING_VELOCITY,
-    motionSpeed: 0.01,
-    maxVelocity: 0.1,
-    maxOffset: 0.005,
+    motionType: rollVariant(Object.values(MOTION_TYPE)),
+    maxVelocity: roll(0, 0.05),
+    maxOffset: roll(0, 0.1),
 };
 
 elements.motionType.value = params.motionType;
@@ -58,11 +60,17 @@ const draw = () => {
         const ix0 = state.triangles[i];
         const ix1 = state.triangles[i + 1];
         const ix2 = state.triangles[i + 2];
+        const p0 = state.points[ix0];
+        const p1 = state.points[ix1];
+        const p2 = state.points[ix2];
+        const off0 = state.offsets[ix0];
+        const off1 = state.offsets[ix1];
+        const off2 = state.offsets[ix2];
         context.beginPath();
-        context.moveTo((state.points[ix0][0] + state.offsets[ix0][0]) * w, (state.points[ix0][1] + state.offsets[ix0][1]) * h);
-        context.lineTo((state.points[ix1][0] + state.offsets[ix1][0]) * w, (state.points[ix1][1] + state.offsets[ix1][1]) * h);
-        context.lineTo((state.points[ix2][0] + state.offsets[ix2][0]) * w, (state.points[ix2][1] + state.offsets[ix2][1]) * h);
-        context.lineTo((state.points[ix0][0] + state.offsets[ix0][0]) * w, (state.points[ix0][1] + state.offsets[ix0][1]) * h);
+        context.moveTo((p0[0] + off0[0]) * w, (p0[1] + off0[1]) * h);
+        context.lineTo((p1[0] + off1[0]) * w, (p1[1] + off1[1]) * h);
+        context.lineTo((p2[0] + off2[0]) * w, (p2[1] + off2[1]) * h);
+        context.lineTo((p0[0] + off0[0]) * w, (p0[1] + off0[1]) * h);
         context.stroke();
     }
 }
@@ -73,7 +81,7 @@ const tick = () => {
     const delta = (currentTickTimestamp - prevTickTimestamp) / 1000;
     prevTickTimestamp = currentTickTimestamp;
     switch (params.motionType) {
-        case MOTION_TYPE.BROWNIAN: {
+        case MOTION_TYPE.OFFSET_CHANGE: {
             for (let i = 0; i < state.pointsCount; i++) {
                 const dxSign = Math.random() > 0.5 ? -1 : +1;
                 const dySign = Math.random() > 0.5 ? -1 : +1;
@@ -83,7 +91,7 @@ const tick = () => {
             }
             break;
         }
-        case MOTION_TYPE.FLUCTUATING_VELOCITY: {
+        case MOTION_TYPE.VELOCITY_CHANGE: {
             for (let i = 0; i < state.pointsCount; i++) {
                 const dxSign = Math.random() > 0.5 ? -1 : +1;
                 const dySign = Math.random() > 0.5 ? -1 : +1;
