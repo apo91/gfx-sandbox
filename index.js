@@ -67,7 +67,6 @@ const lineLengthToStrokeProps = (p1, off1, p2, off2, context) => {
     const dy = (p1[1] + off1[1]) - (p2[1] + off2[1]);
     const length = Math.sqrt(dx * dx + dy * dy);
     const normLength = clamp(length, 0, params.opacityCutoffLength) / params.opacityCutoffLength;
-    // console.log(normLength);
     const opacity = params.minOpacity + (1 - normLength) * (params.maxOpacity - params.minOpacity);
     context.strokeStyle = "rgba(0, 0, 0, " + opacity + ")";
 };
@@ -77,7 +76,6 @@ const draw = () => {
     const w = window.innerWidth;
     const h = window.innerHeight;
     context.clearRect(0, 0, elements.canvas.width, elements.canvas.height);
-    // context.strokeStyle = "rgba(0, 0, 0, 0.25)";
     for (let i = 0; i < state.triangles.length; i += 3) {
         const ix0 = state.triangles[i];
         const ix1 = state.triangles[i + 1];
@@ -160,27 +158,25 @@ elements.motionType.addEventListener("change", () => {
 });
 
 elements.maxOffset.addEventListener("change", () => {
-    params.maxOffset = elements.maxOffset.value;
+    params.maxOffset = +elements.maxOffset.value;
 });
 
 elements.maxVelocity.addEventListener("change", () => {
-    params.maxVelocity = elements.maxVelocity.value;
+    params.maxVelocity = +elements.maxVelocity.value;
 });
 
 elements.mapLineLengthToProps.addEventListener("change", () => {
     params.mapLineLengthToProps = elements.mapLineLengthToProps.checked;
-    console.log(params.mapLineLengthToProps);
 })
 
 elements.minOpacity.addEventListener("change", () => {
-    params.minOpacity = elements.minOpacity.value;
+    params.minOpacity = +elements.minOpacity.value;
 });
 
 elements.maxOpacity.addEventListener("change", () => {
-    params.maxOpacity = elements.maxOpacity.value;
+    params.maxOpacity = +elements.maxOpacity.value;
 });
 
 elements.opacityCutoffLength.addEventListener("change", () => {
-    params.opacityCutoffLength = elements.opacityCutoffLength.value;
-    console.log(params.opacityCutoffLength);
+    params.opacityCutoffLength = +elements.opacityCutoffLength.value;
 });
