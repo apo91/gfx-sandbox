@@ -4,37 +4,30 @@ const MOTION_TYPE = {
     DIRECTION_CHANGE: "DIRECTION_CHANGE",
 };
 
-const elements = {
-    canvas: document.querySelector("canvas"),
-    motionType: document.querySelector("#motion-type"),
-    maxOffset: document.querySelector("#max-offset"),
-    maxVelocity: document.querySelector("#max-velocity"),
-    mapLineLengthToProps: document.querySelector("#map-line-length-to-props"),
-    minOpacity: document.querySelector("#min-opacity"),
-    maxOpacity: document.querySelector("#max-opacity"),
-    opacityCutoffLength: document.querySelector("#opacity-cutoff-length"),
-};
+let seed = Math.floor(Math.random() * 1000000).toString();
 
 const roll = (lo, hi) => lo + Math.random() * (hi - lo);
 const rollVariant = (variants) => variants[Math.floor(Math.random() * variants.length)];
 
 let params = {
-    motionType: rollVariant(Object.values(MOTION_TYPE)),
-    maxVelocity: roll(0, 0.05),
-    maxOffset: roll(0, 0.1),
-    mapLineLengthToProps: rollVariant([true, false]),
-    minOpacity: roll(0, 0.5),
-    maxOpacity: roll(0.5, 1),
-    opacityCutoffLength: roll(0, 0.5),
+    motionType: MOTION_TYPE.DIRECTION_CHANGE,
+    maxVelocity: 0,
+    maxOffset: 0,
+    mapLineLengthToProps: false,
+    minOpacity: 0,
+    maxOpacity: 0,
+    opacityCutoffLength: 0,
 };
 
-elements.motionType.value = params.motionType;
-elements.maxOffset.value = params.maxOffset;
-elements.maxVelocity.value = params.maxVelocity;
-elements.mapLineLengthToProps.checked = params.mapLineLengthToProps;
-elements.minOpacity.value = params.minOpacity;
-elements.maxOpacity.value = params.maxOpacity;
-elements.opacityCutoffLength.value = params.opacityCutoffLength;
+const randomizeParams = () => {
+    params.motionType = rollVariant(Object.values(MOTION_TYPE));
+    params.maxVelocity = roll(0, 0.05);
+    params.maxOffset = roll(0, 0.1);
+    params.mapLineLengthToProps = rollVariant([true, false]);
+    params.minOpacity = roll(0, 0.5);
+    params.maxOpacity = roll(0.5, 1);
+    params.opacityCutoffLength = roll(0, 0.5);
+};
 
 let state = {
     pointsCount: -1,
@@ -45,12 +38,39 @@ let state = {
     triangles: null,
 };
 
-state.pointsCount = Math.floor(3 + Math.random() * 300);
-state.points = Array.from({ length: state.pointsCount }, () => [Math.random(), Math.random()]);
-state.velocities = Array.from({ length: state.pointsCount }, () => [0, 0]);
-state.directions = Array.from({ length: state.pointsCount }, () => 0);
-state.offsets = Array.from({ length: state.pointsCount }, () => [0, 0]);
-state.triangles = Delaunay.triangulate(state.points);
+const randomizeState = () => {
+    state.pointsCount = Math.floor(3 + Math.random() * 300);
+    state.points = Array.from({ length: state.pointsCount }, () => [Math.random(), Math.random()]);
+    state.velocities = Array.from({ length: state.pointsCount }, () => [0, 0]);
+    state.directions = Array.from({ length: state.pointsCount }, () => 0);
+    state.offsets = Array.from({ length: state.pointsCount }, () => [0, 0]);
+    state.triangles = Delaunay.triangulate(state.points);
+};
+
+const elements = {
+    canvas: document.querySelector("canvas"),
+    seed: document.querySelector("#seed"),
+    applySeed: document.querySelector("#apply-seed"),
+    randomizeSeed: document.querySelector("#randomize-seed"),
+    motionType: document.querySelector("#motion-type"),
+    maxOffset: document.querySelector("#max-offset"),
+    maxVelocity: document.querySelector("#max-velocity"),
+    mapLineLengthToProps: document.querySelector("#map-line-length-to-props"),
+    minOpacity: document.querySelector("#min-opacity"),
+    maxOpacity: document.querySelector("#max-opacity"),
+    opacityCutoffLength: document.querySelector("#opacity-cutoff-length"),
+};
+
+const invalidateElements = () => {
+    elements.seed.value = seed;
+    elements.motionType.value = params.motionType;
+    elements.maxOffset.value = params.maxOffset;
+    elements.maxVelocity.value = params.maxVelocity;
+    elements.mapLineLengthToProps.checked = params.mapLineLengthToProps;
+    elements.minOpacity.value = params.minOpacity;
+    elements.maxOpacity.value = params.maxOpacity;
+    elements.opacityCutoffLength.value = params.opacityCutoffLength;
+};
 
 const clamp = (val, lo, hi) =>
     val < lo ? lo : val > hi ? hi : val;
@@ -145,6 +165,10 @@ const tick = () => {
     requestAnimationFrame(tick);
 };
 
+Math.seedrandom(seed);
+randomizeParams();
+randomizeState();
+invalidateElements();
 resizeCanvas();
 tick();
 
@@ -152,6 +176,27 @@ window.addEventListener("resize", () => {
     resizeCanvas();
     draw();
 });
+
+elements.seed.addEventListener("change", () => {
+    seed = elements.seed.value;
+});
+
+elements.applySeed.addEventListener("click", () => {
+    seed = elements.seed.value;
+    Math.seedrandom(seed);
+    randomizeParams();
+    randomizeState();
+    invalidateElements();
+});
+
+elements.randomizeSeed.addEventListener("click", () => {
+    seed = Math.floor(prevTickTimestamp + Math.random() * 1000000).toString();
+    Math.seedrandom(seed);
+    randomizeParams();
+    randomizeState();
+    invalidateElements();
+});
+
 
 elements.motionType.addEventListener("change", () => {
     params.motionType = elements.motionType.value;

@@ -16,3 +16,17 @@ body {
     padding: 10px;
     background: rgba(32, 123, 432, 0.5);
 }
+
+#controls > * {
+    margin-top: 4px;
+}
+
+#seed-controls {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+}
+
+#seed-controls > * {
+    width: 48%;
+}

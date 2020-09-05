@@ -11,6 +11,12 @@
 <body>
     <canvas></canvas>
     <div id="controls">
+        <label for="seed">Seed:</label>
+        <input id="seed">
+        <div id="seed-controls">
+            <button id="apply-seed">Apply</button>
+            <button id="randomize-seed">Randomize</button>
+        </div>
         <label for="motion-type">Motion type:</label>
         <select name="motion-type" id="motion-type">
             <option value="OFFSET_CHANGE">OFFSET_CHANGE</option>
@@ -30,6 +36,7 @@
         <label for="opacity-cutoff-length">Opacity cutoff length:</label>
         <input id="opacity-cutoff-length" type="range" min="0" max="1" value="0.1" step="0.001">
     </div>
+    <script src="seedrandom.min.js"></script>
     <script src="delaunay.js"></script>
     <script src="index.js"></script>
 </body>
