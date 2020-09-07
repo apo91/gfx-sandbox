@@ -4,6 +4,12 @@ const MOTION_TYPE = {
     DIRECTION_CHANGE: "DIRECTION_CHANGE",
 };
 
+const CONFORM_SHAPE_TYPE = {
+    NONE: "NONE",
+    CIRCLE: "CIRCLE",
+    RECTANGLE: "RECTANGLE",
+};
+
 const clamp = (val, lo, hi) =>
     val < lo ? lo : val > hi ? hi : val;
 
@@ -18,6 +24,15 @@ class AnimatedTriangulation {
             minOpacity: 0,
             maxOpacity: 0,
             opacityCutoffLength: 0,
+            conformToShape: CONFORM_SHAPE_TYPE.NONE,
+            conformPointsPercentage: 0.25,
+            conformCircleRadius: 0,
+            conformCircleCenterX: 0,
+            conformCircleCenterY: 0,
+            conformRectangleOffsetX: 0,
+            conformRectangleOffsetY: 0,
+            conformRectangleWidth: 0,
+            conformRectangleHeight: 0,
         };
         this.state = {
             pointsCount: -1,
@@ -95,6 +110,9 @@ class AnimatedTriangulation {
         const w = context.canvas.width;
         const h = context.canvas.height;
         context.clearRect(0, 0, w, h);
+        let conformingPointA = [0, 0];
+        let conformingPointB = [0, 0];
+        const conformancePivot = Math.floor(this.params.conformPointsPercentage * this.state.pointsCount);
         for (let i = 0; i < this.state.triangles.length; i += 3) {
             const ix0 = this.state.triangles[i];
             const ix1 = this.state.triangles[i + 1];
@@ -106,16 +124,50 @@ class AnimatedTriangulation {
             const off1 = this.state.offsets[ix1];
             const off2 = this.state.offsets[ix2];
             context.beginPath();
-            context.moveTo((p0[0] + off0[0]) * w, (p0[1] + off0[1]) * h);
-            this.params.mapLineLengthToProps && this.lineLengthToStrokeProps(p0, off0, p1, off1, context);
-            context.lineTo((p1[0] + off1[0]) * w, (p1[1] + off1[1]) * h);
-            this.params.mapLineLengthToProps && this.lineLengthToStrokeProps(p1, off1, p2, off2, context);
-            context.lineTo((p2[0] + off2[0]) * w, (p2[1] + off2[1]) * h);
-            this.params.mapLineLengthToProps && this.lineLengthToStrokeProps(p2, off2, p0, off0, context);
-            context.lineTo((p0[0] + off0[0]) * w, (p0[1] + off0[1]) * h);
+            if (i <= conformancePivot) {
+                this.conformPointToShape(p0, off0, conformingPointA);
+                context.moveTo(conformingPointA[0] * w, conformingPointA[1] * h);
+                this.params.mapLineLengthToProps && this.lineLengthToStrokeProps(p0, off0, p1, off1, context);
+                this.conformPointToShape(p1, off1, conformingPointB);
+                context.lineTo(conformingPointB[0] * w, conformingPointB[1] * h);
+                this.params.mapLineLengthToProps && this.lineLengthToStrokeProps(p1, off1, p2, off2, context);
+                this.conformPointToShape(p2, off2, conformingPointB);
+                context.lineTo(conformingPointB[0] * w, conformingPointB[1] * h);
+                this.params.mapLineLengthToProps && this.lineLengthToStrokeProps(p2, off2, p0, off0, context);
+                context.lineTo(conformingPointA[0] * w, conformingPointA[1] * h);
+            } else {
+                context.moveTo((p0[0] + off0[0]) * w, (p0[1] + off0[1]) * h);
+                this.params.mapLineLengthToProps && this.lineLengthToStrokeProps(p0, off0, p1, off1, context);
+                context.lineTo((p1[0] + off1[0]) * w, (p1[1] + off1[1]) * h);
+                this.params.mapLineLengthToProps && this.lineLengthToStrokeProps(p1, off1, p2, off2, context);
+                context.lineTo((p2[0] + off2[0]) * w, (p2[1] + off2[1]) * h);
+                this.params.mapLineLengthToProps && this.lineLengthToStrokeProps(p2, off2, p0, off0, context);
+                context.lineTo((p0[0] + off0[0]) * w, (p0[1] + off0[1]) * h);
+            }
             context.stroke();
         }
     };
+    conformPointToShape(inputPoint, inputPointOffset, resultPointRef) {
+        const x = inputPoint[0] + inputPointOffset[0];
+        const y = inputPoint[1] + inputPointOffset[1];
+        switch (this.params.conformToShape) {
+            case CONFORM_SHAPE_TYPE.NONE: {
+                resultPointRef[0] = x;
+                resultPointRef[1] = y;
+                break;
+            }
+            case CONFORM_SHAPE_TYPE.CIRCLE: {
+                const dx = this.params.conformCircleCenterX - x;
+                const dy = this.params.conformCircleCenterY - y;
+                const alpha = Math.atan2(dy, dx);
+                resultPointRef[0] = this.params.conformCircleCenterX + this.params.conformCircleRadius * Math.cos(alpha);
+                resultPointRef[1] = this.params.conformCircleCenterY + this.params.conformCircleRadius * Math.sin(alpha);
+                break;
+            }
+            case CONFORM_SHAPE_TYPE.RECTANGLE:
+                break;
+        }
+    }
     lineLengthToStrokeProps(p1, off1, p2, off2, context) {
         const dx = (p1[0] + off1[0]) - (p2[0] + off2[0]);
         const dy = (p1[1] + off1[1]) - (p2[1] + off2[1]);

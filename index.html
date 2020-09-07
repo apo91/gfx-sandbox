@@ -35,6 +35,28 @@
         <input id="max-opacity" type="range" min="0" max="1" value="1" step="0.001">
         <label for="opacity-cutoff-length">Opacity cutoff length:</label>
         <input id="opacity-cutoff-length" type="range" min="0" max="1" value="0.1" step="0.001">
+        <label for="conform-to-shape">Conform to shape:</label>
+        <select name="conform-to-shape" id="conform-to-shape">
+            <option value="NONE">NONE</option>
+            <option value="CIRCLE">CIRCLE</option>
+            <option value="RECTANGLE">RECTANGLE</option>
+        </select>
+        <label for="conform-points-percentage">Conform points percentage:</label>
+        <input id="conform-points-percentage" type="range" min="0" max="1" value="0.25" step="0.01">
+        <label for="conform-circle-radius">Conform circle radius:</label>
+        <input id="conform-circle-radius" type="range" min="0" max="0.5" value="0.1" step="0.001">
+        <label for="conform-circle-center-x">Conform circle center X:</label>
+        <input id="conform-circle-center-x" type="range" min="0" max="1" value="0.5" step="0.001">
+        <label for="conform-circle-center-y">Conform circle center Y:</label>
+        <input id="conform-circle-center-y" type="range" min="0" max="1" value="0.5" step="0.001">
+        <label for="conform-rectangle-offset-x">Conform rectangle offset X:</label>
+        <input id="conform-rectangle-offset-x" type="range" min="0" max="1" value="0.5" step="0.001">
+        <label for="conform-rectangle-offset-y">Conform rectangle offset Y:</label>
+        <input id="conform-rectangle-offset-y" type="range" min="0" max="1" value="0.5" step="0.001">
+        <label for="conform-rectangle-width">Conform rectangle width:</label>
+        <input id="conform-rectangle-width" type="range" min="0" max="1" value="0.1" step="0.001">
+        <label for="conform-rectangle-height">Conform rectangle height:</label>
+        <input id="conform-rectangle-height" type="range" min="0" max="1" value="0.1" step="0.001">
     </div>
     <script src="seedrandom.min.js"></script>
     <script src="delaunay.js"></script>

@@ -13,6 +13,15 @@ const elements = {
     minOpacity: document.querySelector("#min-opacity"),
     maxOpacity: document.querySelector("#max-opacity"),
     opacityCutoffLength: document.querySelector("#opacity-cutoff-length"),
+    conformToShape: document.querySelector("#conform-to-shape"),
+    conformPointsPercentage: document.querySelector("#conform-points-percentage"),
+    conformCircleRadius: document.querySelector("#conform-circle-radius"),
+    conformCircleCenterX: document.querySelector("#conform-circle-center-x"),
+    conformCircleCenterY: document.querySelector("#conform-circle-center-y"),
+    conformRectangleOffsetX: document.querySelector("#conform-rectange-offset-x"),
+    conformRectangleOffsetY: document.querySelector("#conform-rectange-offset-y"),
+    conformRectangleWidth: document.querySelector("#conform-rectangle-width"),
+    conformRectangleHeight: document.querySelector("#conform-rectangle-height"),
 };
 
 const invalidateElements = () => {
@@ -24,6 +33,35 @@ const invalidateElements = () => {
     elements.minOpacity.value = animatedTriangulation.params.minOpacity;
     elements.maxOpacity.value = animatedTriangulation.params.maxOpacity;
     elements.opacityCutoffLength.value = animatedTriangulation.params.opacityCutoffLength;
+    const conformToShape = animatedTriangulation.params.conformToShape;
+    elements.conformToShape.value = conformToShape;
+    const allElems = elements.conformToShape.parentElement.children;
+    for (let i = 0; i < allElems.length; i++) {
+        const elem = allElems[i];
+        if (elem.tagName === "LABEL") {
+            const forAttr = elem.getAttribute("for").toLowerCase();
+            if (forAttr.includes("conform")) {
+                if (forAttr.includes("circle")) {
+                    elem.style.display = conformToShape === "CIRCLE" ? "initial" : "none";
+                } else if (forAttr.includes("rectangle")) {
+                    elem.style.display = conformToShape === "RECTANGLE" ? "initial" : "none";
+                } else if (forAttr === "conform-points-percentage") {
+                    elem.style.display = conformToShape === "NONE" ? "none" : "initial";
+                }
+            }
+        } else if (elem.tagName === "INPUT") {
+            const id = elem.id.toLowerCase();
+            if (id.includes("conform")) {
+                if (id.includes("circle")) {
+                    elem.style.display = conformToShape === "CIRCLE" ? "initial" : "none";
+                } else if (id.includes("rectangle")) {
+                    elem.style.display = conformToShape === "RECTANGLE" ? "initial" : "none";
+                } else if (id === "conform-points-percentage") {
+                    elem.style.display = conformToShape === "NONE" ? "none" : "initial";
+                }
+            }
+        }
+    }
 };
 
 const resizeCanvas = () => {
@@ -55,10 +93,6 @@ window.addEventListener("resize", () => {
     resizeCanvas();
     draw();
 });
-
-// elements.seed.addEventListener("change", () => {
-//     seed = elements.seed.value;
-// });
 
 elements.applySeed.addEventListener("click", () => {
     seed = elements.seed.value;
@@ -103,4 +137,25 @@ elements.maxOpacity.addEventListener("change", () => {
 
 elements.opacityCutoffLength.addEventListener("change", () => {
     animatedTriangulation.params.opacityCutoffLength = +elements.opacityCutoffLength.value;
+});
+
+elements.conformToShape.addEventListener("change", () => {
+    animatedTriangulation.params.conformToShape = elements.conformToShape.value;
+    invalidateElements();
+});
+
+elements.conformPointsPercentage.addEventListener("change", () => {
+    animatedTriangulation.params.conformPointsPercentage = +elements.conformPointsPercentage.value;
+});
+
+elements.conformCircleRadius.addEventListener("change", () => {
+    animatedTriangulation.params.conformCircleRadius = +elements.conformCircleRadius.value;
+});
+
+elements.conformCircleCenterX.addEventListener("change", () => {
+    animatedTriangulation.params.conformCircleCenterX = +elements.conformCircleCenterX.value;
+});
+
+elements.conformCircleCenterY.addEventListener("change", () => {
+    animatedTriangulation.params.conformCircleCenterY = +elements.conformCircleCenterY.value;
 });
