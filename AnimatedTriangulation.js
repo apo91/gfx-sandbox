@@ -28,6 +28,7 @@ class AnimatedTriangulation {
             conformPointsPercentage: 0.25,
             conformCircleRadius: 0.25,
             conformCirclePower: 0.5,
+            conformCircleStickiness: 0.05,
             conformCircleCenterX: 0.5,
             conformCircleCenterY: 0.5,
             conformRectangleOffsetX: 0,
@@ -61,6 +62,8 @@ class AnimatedTriangulation {
         this.params.minOpacity = this.roll(0, 0.5);
         this.params.maxOpacity = this.roll(0.5, 1);
         this.params.opacityCutoffLength = this.roll(0, 0.5);
+        this.params.conformCirclePower = this.roll(0, 4);
+        this.params.conformCircleStickiness = this.roll(0, 0.1);
     }
     randomizeState() {
         this.state.pointsCount = Math.floor(3 + this.rng() * 300);
@@ -168,7 +171,10 @@ class AnimatedTriangulation {
                 const alpha = Math.atan2(dy, dx);
                 const d = Math.sqrt(dx * dx + dy * dy);
                 const dmax = 0.7071067811865476;
-                const r = this.params.conformCircleRadius * Math.pow(d / dmax, this.params.conformCirclePower);
+                let r = this.params.conformCircleRadius * Math.pow(d / dmax, this.params.conformCirclePower);
+                if (Math.abs(r - this.params.conformCircleRadius) < this.params.conformCircleStickiness) {
+                    r = this.params.conformCircleRadius;
+                }
                 const k = Math.min(w, h);
                 resultPointRef[0] = this.params.conformCircleCenterX * w + k * r * Math.cos(alpha);
                 resultPointRef[1] = this.params.conformCircleCenterY * h + k * r * Math.sin(alpha);

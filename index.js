@@ -17,6 +17,7 @@ const elements = {
     conformPointsPercentage: document.querySelector("#conform-points-percentage"),
     conformCircleRadius: document.querySelector("#conform-circle-radius"),
     conformCirclePower: document.querySelector("#conform-circle-power"),
+    conformCircleStickiness: document.querySelector("#conform-circle-stickiness"),
     conformCircleCenterX: document.querySelector("#conform-circle-center-x"),
     conformCircleCenterY: document.querySelector("#conform-circle-center-y"),
     conformRectangleOffsetX: document.querySelector("#conform-rectange-offset-x"),
@@ -36,6 +37,8 @@ const invalidateElements = () => {
     elements.opacityCutoffLength.value = animatedTriangulation.params.opacityCutoffLength;
     const conformToShape = animatedTriangulation.params.conformToShape;
     elements.conformToShape.value = conformToShape;
+    elements.conformCirclePower.value = animatedTriangulation.params.conformCirclePower;
+    elements.conformCircleStickiness.value = animatedTriangulation.params.conformCircleStickiness;
     const allElems = elements.conformToShape.parentElement.children;
     for (let i = 0; i < allElems.length; i++) {
         const elem = allElems[i];
@@ -155,6 +158,10 @@ elements.conformCircleRadius.addEventListener("change", () => {
 
 elements.conformCirclePower.addEventListener("change", () => {
     animatedTriangulation.params.conformCirclePower = +elements.conformCirclePower.value;
+});
+
+elements.conformCircleStickiness.addEventListener("change", () => {
+    animatedTriangulation.params.conformCircleStickiness = +elements.conformCircleStickiness.value;
 });
 
 elements.conformCircleCenterX.addEventListener("change", () => {
