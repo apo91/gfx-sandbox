@@ -16,6 +16,7 @@ const elements = {
     conformToShape: document.querySelector("#conform-to-shape"),
     conformPointsPercentage: document.querySelector("#conform-points-percentage"),
     conformCircleRadius: document.querySelector("#conform-circle-radius"),
+    conformCirclePower: document.querySelector("#conform-circle-power"),
     conformCircleCenterX: document.querySelector("#conform-circle-center-x"),
     conformCircleCenterY: document.querySelector("#conform-circle-center-y"),
     conformRectangleOffsetX: document.querySelector("#conform-rectange-offset-x"),
@@ -150,6 +151,10 @@ elements.conformPointsPercentage.addEventListener("change", () => {
 
 elements.conformCircleRadius.addEventListener("change", () => {
     animatedTriangulation.params.conformCircleRadius = +elements.conformCircleRadius.value;
+});
+
+elements.conformCirclePower.addEventListener("change", () => {
+    animatedTriangulation.params.conformCirclePower = +elements.conformCirclePower.value;
 });
 
 elements.conformCircleCenterX.addEventListener("change", () => {
