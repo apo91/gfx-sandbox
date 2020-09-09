@@ -22,6 +22,7 @@ class AnimatedPointSet {
     constructor(rng) {
         this.rng = rng;
         this.params = {
+            maxPoints: 100,
             connectivityType: CONNECTIVITY_TYPE.DELAUNAY,
             motionType: MOTION_TYPE.DIRECTION_CHANGE,
             maxVelocity: 0,
@@ -61,7 +62,10 @@ class AnimatedPointSet {
         return variants[Math.floor(this.rng() * variants.length)];
     }
     randomizeParams() {
-        this.params.connectivityType = this.rollVariant(Object.values(CONNECTIVITY_TYPE));
+        this.params.connectivityType =
+            this.params.maxPoints > 100
+                ? CONNECTIVITY_TYPE.DELAUNAY
+                : this.rollVariant(Object.values(CONNECTIVITY_TYPE));
         this.params.motionType = this.rollVariant(Object.values(MOTION_TYPE));
         this.params.maxVelocity = this.roll(0, 0.05);
         this.params.maxOffset = this.roll(0, 0.1);
@@ -73,7 +77,7 @@ class AnimatedPointSet {
         this.params.conformCircleStickiness = this.roll(0, 0.1);
     }
     randomizeState() {
-        this.state.pointsCount = Math.floor(3 + this.rng() * 50);
+        this.state.pointsCount = Math.floor(3 + this.rng() * this.params.maxPoints - 3);
         this.state.points = Array.from({ length: this.state.pointsCount }, () => [this.rng(), this.rng()]);
         if (this.params.connectivityType === CONNECTIVITY_TYPE.DELAUNAY) {
             this.state.triangles = Delaunay.triangulate(this.state.points);

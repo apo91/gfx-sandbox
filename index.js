@@ -6,6 +6,7 @@ const elements = {
     seed: document.querySelector("#seed"),
     applySeed: document.querySelector("#apply-seed"),
     randomizeSeed: document.querySelector("#randomize-seed"),
+    maxPoints: document.querySelector("#max-points"),
     connectivityType: document.querySelector("#connectivity-type"),
     motionType: document.querySelector("#motion-type"),
     maxOffset: document.querySelector("#max-offset"),
@@ -29,6 +30,7 @@ const elements = {
 
 const invalidateElements = () => {
     elements.seed.value = seed;
+    elements.maxPoints.value = animatedPointSet.params.maxPoints;
     elements.connectivityType.value = animatedPointSet.params.connectivityType;
     elements.motionType.value = animatedPointSet.params.motionType;
     elements.maxOffset.value = animatedPointSet.params.maxOffset;
@@ -114,6 +116,10 @@ elements.randomizeSeed.addEventListener("click", () => {
     animatedPointSet.randomizeParams();
     animatedPointSet.randomizeState();
     invalidateElements();
+});
+
+elements.maxPoints.addEventListener("change", () => {
+    animatedPointSet.params.maxPoints = +elements.maxPoints.value;
 });
 
 elements.connectivityType.addEventListener("change", () => {
