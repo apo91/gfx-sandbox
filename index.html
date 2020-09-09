@@ -17,6 +17,11 @@
             <button id="apply-seed">Apply</button>
             <button id="randomize-seed">Randomize</button>
         </div>
+        <label for="connectivity-type">Connectivity type:</label>
+        <select name="connectivity-type" id="connectivity-type">
+            <option value="DELAUNAY">DELAUNAY</option>
+            <option value="COMPLETE_GRAPH">COMPLETE_GRAPH</option>
+        </select>
         <label for="motion-type">Motion type:</label>
         <select name="motion-type" id="motion-type">
             <option value="OFFSET_CHANGE">OFFSET_CHANGE</option>
@@ -64,7 +69,7 @@
     </div>
     <script src="seedrandom.min.js"></script>
     <script src="delaunay.js"></script>
-    <script src="AnimatedTriangulation.js"></script>
+    <script src="AnimatedPointSet.js"></script>
     <script src="index.js"></script>
 </body>
 

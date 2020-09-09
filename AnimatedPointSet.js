@@ -1,3 +1,8 @@
+const CONNECTIVITY_TYPE = {
+    DELAUNAY: "DELAUNAY",
+    COMPLETE_GRAPH: "COMPLETE_GRAPH",
+};
+
 const MOTION_TYPE = {
     OFFSET_CHANGE: "OFFSET_CHANGE",
     VELOCITY_CHANGE: "VELOCITY_CHANGE",
@@ -13,10 +18,11 @@ const CONFORM_SHAPE_TYPE = {
 const clamp = (val, lo, hi) =>
     val < lo ? lo : val > hi ? hi : val;
 
-class AnimatedTriangulation {
+class AnimatedPointSet {
     constructor(rng) {
         this.rng = rng;
         this.params = {
+            connectivityType: CONNECTIVITY_TYPE.DELAUNAY,
             motionType: MOTION_TYPE.DIRECTION_CHANGE,
             maxVelocity: 0,
             maxOffset: 0,
@@ -55,6 +61,7 @@ class AnimatedTriangulation {
         return variants[Math.floor(this.rng() * variants.length)];
     }
     randomizeParams() {
+        this.params.connectivityType = this.rollVariant(Object.values(CONNECTIVITY_TYPE));
         this.params.motionType = this.rollVariant(Object.values(MOTION_TYPE));
         this.params.maxVelocity = this.roll(0, 0.05);
         this.params.maxOffset = this.roll(0, 0.1);
@@ -66,12 +73,14 @@ class AnimatedTriangulation {
         this.params.conformCircleStickiness = this.roll(0, 0.1);
     }
     randomizeState() {
-        this.state.pointsCount = Math.floor(3 + this.rng() * 300);
+        this.state.pointsCount = Math.floor(3 + this.rng() * 50);
         this.state.points = Array.from({ length: this.state.pointsCount }, () => [this.rng(), this.rng()]);
+        if (this.params.connectivityType === CONNECTIVITY_TYPE.DELAUNAY) {
+            this.state.triangles = Delaunay.triangulate(this.state.points);
+        }
         this.state.velocities = Array.from({ length: this.state.pointsCount }, () => [0, 0]);
         this.state.directions = Array.from({ length: this.state.pointsCount }, () => 0);
         this.state.offsets = Array.from({ length: this.state.pointsCount }, () => [0, 0]);
-        this.state.triangles = Delaunay.triangulate(this.state.points);
     }
     tick(delta) {
         switch (this.params.motionType) {
@@ -120,39 +129,66 @@ class AnimatedTriangulation {
         this.state.height = h;
         this.state.aspectRatio = w / h;
         context.clearRect(0, 0, w, h);
-        let conformingPointA = [0, 0];
-        let conformingPointB = [0, 0];
-        const conformancePivot = Math.floor(this.params.conformPointsPercentage * this.state.pointsCount);
-        for (let i = 0; i < this.state.triangles.length; i += 3) {
-            const ix0 = this.state.triangles[i];
-            const ix1 = this.state.triangles[i + 1];
-            const ix2 = this.state.triangles[i + 2];
-            const p0 = this.state.points[ix0];
-            const p1 = this.state.points[ix1];
-            const p2 = this.state.points[ix2];
-            const off0 = this.state.offsets[ix0];
-            const off1 = this.state.offsets[ix1];
-            const off2 = this.state.offsets[ix2];
+        switch (this.params.connectivityType) {
+            case CONNECTIVITY_TYPE.DELAUNAY: {
+                let conformingPointA = [0, 0];
+                let conformingPointB = [0, 0];
+                for (let i = 0; i < this.state.triangles.length; i += 3) {
+                    const ix0 = this.state.triangles[i];
+                    const ix1 = this.state.triangles[i + 1];
+                    const ix2 = this.state.triangles[i + 2];
+                    const p0 = this.state.points[ix0];
+                    const p1 = this.state.points[ix1];
+                    const p2 = this.state.points[ix2];
+                    const off0 = this.state.offsets[ix0];
+                    const off1 = this.state.offsets[ix1];
+                    const off2 = this.state.offsets[ix2];
+                    context.beginPath();
+                    this.conformPointToShape(p0, off0, conformingPointA);
+                    context.moveTo(conformingPointA[0], conformingPointA[1]);
+                    this.params.mapLineLengthToProps && this.lineLengthToStrokeProps(p0, off0, p1, off1, context);
+                    this.conformPointToShape(p1, off1, conformingPointB);
+                    context.lineTo(conformingPointB[0], conformingPointB[1]);
+                    this.params.mapLineLengthToProps && this.lineLengthToStrokeProps(p1, off1, p2, off2, context);
+                    this.conformPointToShape(p2, off2, conformingPointB);
+                    context.lineTo(conformingPointB[0], conformingPointB[1]);
+                    this.params.mapLineLengthToProps && this.lineLengthToStrokeProps(p2, off2, p0, off0, context);
+                    context.lineTo(conformingPointA[0], conformingPointA[1]);
+                    context.stroke();
+                }
+                break;
+            }
+            case CONNECTIVITY_TYPE.COMPLETE_GRAPH: {
+                let conformingPointA = [0, 0];
+                let conformingPointB = [0, 0];
+                const n = this.state.points.length;
+                for (let i = 0; i < n - 1; i++) {
+                    const p0 = this.state.points[i];
+                    const off0 = this.state.offsets[i];
+                    this.conformPointToShape(p0, off0, conformingPointA);
+                    for (let j = i + 1; j < n; j++) {
+                        const p1 = this.state.points[j];
+                        const off1 = this.state.offsets[j];
+                        this.conformPointToShape(p1, off1, conformingPointB);
+                        this.params.mapLineLengthToProps && this.lineLengthToStrokeProps(p0, off0, p1, off1, context);
+                        context.beginPath();
+                        context.moveTo(conformingPointA[0], conformingPointA[1]);
+                        context.lineTo(conformingPointB[0], conformingPointB[1]);
+                        context.stroke();
+                    }
+                }
+                break;
+            }
+        }
+        if (this.params.conformToShape === CONFORM_SHAPE_TYPE.CIRCLE) {
             context.beginPath();
-            this.conformPointToShape(p0, off0, conformingPointA);
-            context.moveTo(conformingPointA[0], conformingPointA[1]);
-            this.params.mapLineLengthToProps && this.lineLengthToStrokeProps(p0, off0, p1, off1, context);
-            this.conformPointToShape(p1, off1, conformingPointB);
-            context.lineTo(conformingPointB[0], conformingPointB[1]);
-            this.params.mapLineLengthToProps && this.lineLengthToStrokeProps(p1, off1, p2, off2, context);
-            this.conformPointToShape(p2, off2, conformingPointB);
-            context.lineTo(conformingPointB[0], conformingPointB[1]);
-            this.params.mapLineLengthToProps && this.lineLengthToStrokeProps(p2, off2, p0, off0, context);
-            context.lineTo(conformingPointA[0], conformingPointA[1]);
+            context.arc(
+                this.params.conformCircleCenterX * w,
+                this.params.conformCircleCenterY * h,
+                this.params.conformCircleRadius * Math.min(w, h),
+                0, 2 * Math.PI, false);
             context.stroke();
         }
-        context.beginPath();
-        context.arc(
-            this.params.conformCircleCenterX * w,
-            this.params.conformCircleCenterY * h,
-            this.params.conformCircleRadius * Math.min(w, h),
-            0, 2 * Math.PI, false);
-        context.stroke();
     };
     conformPointToShape(inputPoint, inputPointOffset, resultPointRef) {
         const w = this.state.width;

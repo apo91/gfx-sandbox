@@ -1,11 +1,12 @@
 let seed = Math.floor(Math.random() * 1000000).toString();
-const animatedTriangulation = new AnimatedTriangulation(new Math.seedrandom(seed));
+const animatedPointSet = new AnimatedPointSet(new Math.seedrandom(seed));
 
 const elements = {
     canvas: document.querySelector("canvas"),
     seed: document.querySelector("#seed"),
     applySeed: document.querySelector("#apply-seed"),
     randomizeSeed: document.querySelector("#randomize-seed"),
+    connectivityType: document.querySelector("#connectivity-type"),
     motionType: document.querySelector("#motion-type"),
     maxOffset: document.querySelector("#max-offset"),
     maxVelocity: document.querySelector("#max-velocity"),
@@ -28,17 +29,18 @@ const elements = {
 
 const invalidateElements = () => {
     elements.seed.value = seed;
-    elements.motionType.value = animatedTriangulation.params.motionType;
-    elements.maxOffset.value = animatedTriangulation.params.maxOffset;
-    elements.maxVelocity.value = animatedTriangulation.params.maxVelocity;
-    elements.mapLineLengthToProps.checked = animatedTriangulation.params.mapLineLengthToProps;
-    elements.minOpacity.value = animatedTriangulation.params.minOpacity;
-    elements.maxOpacity.value = animatedTriangulation.params.maxOpacity;
-    elements.opacityCutoffLength.value = animatedTriangulation.params.opacityCutoffLength;
-    const conformToShape = animatedTriangulation.params.conformToShape;
+    elements.connectivityType.value = animatedPointSet.params.connectivityType;
+    elements.motionType.value = animatedPointSet.params.motionType;
+    elements.maxOffset.value = animatedPointSet.params.maxOffset;
+    elements.maxVelocity.value = animatedPointSet.params.maxVelocity;
+    elements.mapLineLengthToProps.checked = animatedPointSet.params.mapLineLengthToProps;
+    elements.minOpacity.value = animatedPointSet.params.minOpacity;
+    elements.maxOpacity.value = animatedPointSet.params.maxOpacity;
+    elements.opacityCutoffLength.value = animatedPointSet.params.opacityCutoffLength;
+    const conformToShape = animatedPointSet.params.conformToShape;
     elements.conformToShape.value = conformToShape;
-    elements.conformCirclePower.value = animatedTriangulation.params.conformCirclePower;
-    elements.conformCircleStickiness.value = animatedTriangulation.params.conformCircleStickiness;
+    elements.conformCirclePower.value = animatedPointSet.params.conformCirclePower;
+    elements.conformCircleStickiness.value = animatedPointSet.params.conformCircleStickiness;
     const allElems = elements.conformToShape.parentElement.children;
     for (let i = 0; i < allElems.length; i++) {
         const elem = allElems[i];
@@ -82,13 +84,13 @@ const tick = () => {
     const currentTickTimestamp = Date.now();
     const delta = (currentTickTimestamp - prevTickTimestamp) / 1000;
     prevTickTimestamp = currentTickTimestamp;
-    animatedTriangulation.tick(delta);
-    animatedTriangulation.draw(context);
+    animatedPointSet.tick(delta);
+    animatedPointSet.draw(context);
     requestAnimationFrame(tick);
 };
 
-animatedTriangulation.randomizeParams();
-animatedTriangulation.randomizeState();
+animatedPointSet.randomizeParams();
+animatedPointSet.randomizeState();
 invalidateElements();
 resizeCanvas();
 tick();
@@ -100,74 +102,77 @@ window.addEventListener("resize", () => {
 
 elements.applySeed.addEventListener("click", () => {
     seed = elements.seed.value;
-    animatedTriangulation.rng = new Math.seedrandom(seed);
-    animatedTriangulation.randomizeParams();
-    animatedTriangulation.randomizeState();
+    animatedPointSet.rng = new Math.seedrandom(seed);
+    animatedPointSet.randomizeParams();
+    animatedPointSet.randomizeState();
     invalidateElements();
 });
 
 elements.randomizeSeed.addEventListener("click", () => {
     seed = Math.floor(prevTickTimestamp + Math.random() * 1000000).toString();
-    animatedTriangulation.rng = new Math.seedrandom(seed);
-    animatedTriangulation.randomizeParams();
-    animatedTriangulation.randomizeState();
+    animatedPointSet.rng = new Math.seedrandom(seed);
+    animatedPointSet.randomizeParams();
+    animatedPointSet.randomizeState();
     invalidateElements();
 });
 
+elements.connectivityType.addEventListener("change", () => {
+    animatedPointSet.params.connectivityType = elements.connectivityType.value;
+});
 
 elements.motionType.addEventListener("change", () => {
-    animatedTriangulation.params.motionType = elements.motionType.value;
+    animatedPointSet.params.motionType = elements.motionType.value;
 });
 
 elements.maxOffset.addEventListener("change", () => {
-    animatedTriangulation.params.maxOffset = +elements.maxOffset.value;
+    animatedPointSet.params.maxOffset = +elements.maxOffset.value;
 });
 
 elements.maxVelocity.addEventListener("change", () => {
-    animatedTriangulation.params.maxVelocity = +elements.maxVelocity.value;
+    animatedPointSet.params.maxVelocity = +elements.maxVelocity.value;
 });
 
 elements.mapLineLengthToProps.addEventListener("change", () => {
-    animatedTriangulation.params.mapLineLengthToProps = elements.mapLineLengthToProps.checked;
+    animatedPointSet.params.mapLineLengthToProps = elements.mapLineLengthToProps.checked;
 })
 
 elements.minOpacity.addEventListener("change", () => {
-    animatedTriangulation.params.minOpacity = +elements.minOpacity.value;
+    animatedPointSet.params.minOpacity = +elements.minOpacity.value;
 });
 
 elements.maxOpacity.addEventListener("change", () => {
-    animatedTriangulation.params.maxOpacity = +elements.maxOpacity.value;
+    animatedPointSet.params.maxOpacity = +elements.maxOpacity.value;
 });
 
 elements.opacityCutoffLength.addEventListener("change", () => {
-    animatedTriangulation.params.opacityCutoffLength = +elements.opacityCutoffLength.value;
+    animatedPointSet.params.opacityCutoffLength = +elements.opacityCutoffLength.value;
 });
 
 elements.conformToShape.addEventListener("change", () => {
-    animatedTriangulation.params.conformToShape = elements.conformToShape.value;
+    animatedPointSet.params.conformToShape = elements.conformToShape.value;
     invalidateElements();
 });
 
 elements.conformPointsPercentage.addEventListener("change", () => {
-    animatedTriangulation.params.conformPointsPercentage = +elements.conformPointsPercentage.value;
+    animatedPointSet.params.conformPointsPercentage = +elements.conformPointsPercentage.value;
 });
 
 elements.conformCircleRadius.addEventListener("change", () => {
-    animatedTriangulation.params.conformCircleRadius = +elements.conformCircleRadius.value;
+    animatedPointSet.params.conformCircleRadius = +elements.conformCircleRadius.value;
 });
 
 elements.conformCirclePower.addEventListener("change", () => {
-    animatedTriangulation.params.conformCirclePower = +elements.conformCirclePower.value;
+    animatedPointSet.params.conformCirclePower = +elements.conformCirclePower.value;
 });
 
 elements.conformCircleStickiness.addEventListener("change", () => {
-    animatedTriangulation.params.conformCircleStickiness = +elements.conformCircleStickiness.value;
+    animatedPointSet.params.conformCircleStickiness = +elements.conformCircleStickiness.value;
 });
 
 elements.conformCircleCenterX.addEventListener("change", () => {
-    animatedTriangulation.params.conformCircleCenterX = +elements.conformCircleCenterX.value;
+    animatedPointSet.params.conformCircleCenterX = +elements.conformCircleCenterX.value;
 });
 
 elements.conformCircleCenterY.addEventListener("change", () => {
-    animatedTriangulation.params.conformCircleCenterY = +elements.conformCircleCenterY.value;
+    animatedPointSet.params.conformCircleCenterY = +elements.conformCircleCenterY.value;
 });
