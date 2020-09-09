@@ -21,6 +21,9 @@ const clamp = (val, lo, hi) =>
 class AnimatedPointSet {
     constructor(rng) {
         this.rng = rng;
+        this.tempArray1 = [0, 0];
+        this.tempArray2 = [0, 0];
+        this.tempArray3 = [0, 0];
         this.params = {
             maxPoints: 100,
             connectivityType: CONNECTIVITY_TYPE.DELAUNAY,
@@ -62,11 +65,11 @@ class AnimatedPointSet {
         return variants[Math.floor(this.rng() * variants.length)];
     }
     randomizeParams() {
-        this.params.connectivityType =
-            this.params.maxPoints > 100
-                ? CONNECTIVITY_TYPE.DELAUNAY
-                : this.rollVariant(Object.values(CONNECTIVITY_TYPE));
-        this.params.motionType = this.rollVariant(Object.values(MOTION_TYPE));
+        // this.params.connectivityType =
+        //     this.params.maxPoints > 100
+        //         ? CONNECTIVITY_TYPE.DELAUNAY
+        //         : this.rollVariant(Object.values(CONNECTIVITY_TYPE));
+        // this.params.motionType = this.rollVariant(Object.values(MOTION_TYPE));
         this.params.maxVelocity = this.roll(0, 0.05);
         this.params.maxOffset = this.roll(0, 0.1);
         this.params.mapLineLengthToProps = this.rollVariant([true, false]);
@@ -133,10 +136,13 @@ class AnimatedPointSet {
         this.state.height = h;
         this.state.aspectRatio = w / h;
         context.clearRect(0, 0, w, h);
+        context.lineWidth = 0.25;
+        context.lineCap = "round";
+        let conformingPointA = this.tempArray1;
+        let conformingPointB = this.tempArray2;
+        let conformingPointC = this.tempArray3;
         switch (this.params.connectivityType) {
             case CONNECTIVITY_TYPE.DELAUNAY: {
-                let conformingPointA = [0, 0];
-                let conformingPointB = [0, 0];
                 for (let i = 0; i < this.state.triangles.length; i += 3) {
                     const ix0 = this.state.triangles[i];
                     const ix1 = this.state.triangles[i + 1];
@@ -147,24 +153,22 @@ class AnimatedPointSet {
                     const off0 = this.state.offsets[ix0];
                     const off1 = this.state.offsets[ix1];
                     const off2 = this.state.offsets[ix2];
-                    context.beginPath();
                     this.conformPointToShape(p0, off0, conformingPointA);
-                    context.moveTo(conformingPointA[0], conformingPointA[1]);
-                    this.params.mapLineLengthToProps && this.lineLengthToStrokeProps(p0, off0, p1, off1, context);
                     this.conformPointToShape(p1, off1, conformingPointB);
+                    this.conformPointToShape(p2, off2, conformingPointC);
+                    context.beginPath();
+                    context.moveTo(conformingPointA[0], conformingPointA[1]);
+                    this.params.mapLineLengthToProps && this.lineLengthToStrokeProps(conformingPointA, conformingPointB, context);
                     context.lineTo(conformingPointB[0], conformingPointB[1]);
-                    this.params.mapLineLengthToProps && this.lineLengthToStrokeProps(p1, off1, p2, off2, context);
-                    this.conformPointToShape(p2, off2, conformingPointB);
-                    context.lineTo(conformingPointB[0], conformingPointB[1]);
-                    this.params.mapLineLengthToProps && this.lineLengthToStrokeProps(p2, off2, p0, off0, context);
+                    this.params.mapLineLengthToProps && this.lineLengthToStrokeProps(conformingPointB, conformingPointC, context);
+                    context.lineTo(conformingPointC[0], conformingPointC[1]);
+                    this.params.mapLineLengthToProps && this.lineLengthToStrokeProps(conformingPointC, conformingPointA, context);
                     context.lineTo(conformingPointA[0], conformingPointA[1]);
                     context.stroke();
                 }
                 break;
             }
             case CONNECTIVITY_TYPE.COMPLETE_GRAPH: {
-                let conformingPointA = [0, 0];
-                let conformingPointB = [0, 0];
                 const n = this.state.points.length;
                 for (let i = 0; i < n - 1; i++) {
                     const p0 = this.state.points[i];
@@ -174,9 +178,9 @@ class AnimatedPointSet {
                         const p1 = this.state.points[j];
                         const off1 = this.state.offsets[j];
                         this.conformPointToShape(p1, off1, conformingPointB);
-                        this.params.mapLineLengthToProps && this.lineLengthToStrokeProps(p0, off0, p1, off1, context);
                         context.beginPath();
                         context.moveTo(conformingPointA[0], conformingPointA[1]);
+                        this.params.mapLineLengthToProps && this.lineLengthToStrokeProps(conformingPointA, conformingPointB, context);
                         context.lineTo(conformingPointB[0], conformingPointB[1]);
                         context.stroke();
                     }
@@ -185,6 +189,8 @@ class AnimatedPointSet {
             }
         }
         if (this.params.conformToShape === CONFORM_SHAPE_TYPE.CIRCLE) {
+            context.lineWidth = 4;
+            context.strokeStyle = "rgba(255, 255, 255, 1)";
             context.beginPath();
             context.arc(
                 this.params.conformCircleCenterX * w,
@@ -224,12 +230,16 @@ class AnimatedPointSet {
                 break;
         }
     }
-    lineLengthToStrokeProps(p1, off1, p2, off2, context) {
-        const dx = (p1[0] + off1[0]) - (p2[0] + off2[0]);
-        const dy = (p1[1] + off1[1]) - (p2[1] + off2[1]);
+    lineLengthToStrokeProps(p1, p2, context) {
+        const dx = p1[0] - p2[0];
+        const dy = p1[1] - p2[1];
         const length = Math.sqrt(dx * dx + dy * dy);
-        const normLength = clamp(length, 0, this.params.opacityCutoffLength) / this.params.opacityCutoffLength;
+        const maxLength = this.params.conformToShape === CONFORM_SHAPE_TYPE.CIRCLE
+            ? this.params.conformCircleRadius * 2 * Math.min(this.state.width, this.state.height)
+            : Math.sqrt(this.state.width * this.state.width + this.state.height * this.state.height);
+        // const normLength = length / maxLength;
+        const normLength = clamp(length / maxLength, 0, this.params.opacityCutoffLength) / this.params.opacityCutoffLength;
         const opacity = this.params.minOpacity + (1 - normLength) * (this.params.maxOpacity - this.params.minOpacity);
-        context.strokeStyle = "rgba(0, 0, 0, " + opacity + ")";
+        context.strokeStyle = "rgba(255, 255, 255, " + opacity + ")";
     }
 }
