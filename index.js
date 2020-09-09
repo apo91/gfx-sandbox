@@ -26,6 +26,7 @@ const elements = {
     conformRectangleOffsetY: document.querySelector("#conform-rectange-offset-y"),
     conformRectangleWidth: document.querySelector("#conform-rectangle-width"),
     conformRectangleHeight: document.querySelector("#conform-rectangle-height"),
+    dumpParams: document.querySelector("#dump-params"),
 };
 
 const invalidateElements = () => {
@@ -99,7 +100,7 @@ tick();
 
 window.addEventListener("resize", () => {
     resizeCanvas();
-    draw();
+    animatedPointSet.draw(context);
 });
 
 elements.applySeed.addEventListener("click", () => {
@@ -181,4 +182,9 @@ elements.conformCircleCenterX.addEventListener("change", () => {
 
 elements.conformCircleCenterY.addEventListener("change", () => {
     animatedPointSet.params.conformCircleCenterY = +elements.conformCircleCenterY.value;
+});
+
+elements.dumpParams.addEventListener("click", () => {
+    console.log("seed: ", seed);
+    console.log(JSON.stringify(animatedPointSet.params, null, 4));
 });
