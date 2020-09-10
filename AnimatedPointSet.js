@@ -45,6 +45,7 @@ class AnimatedPointSet {
             conformRectangleOffsetY: 0,
             conformRectangleWidth: 0,
             conformRectangleHeight: 0,
+            conformCutStickyVertices: false,
         };
         this.state = {
             width: 1,
@@ -153,17 +154,28 @@ class AnimatedPointSet {
                     const off0 = this.state.offsets[ix0];
                     const off1 = this.state.offsets[ix1];
                     const off2 = this.state.offsets[ix2];
-                    this.conformPointToShape(p0, off0, conformingPointA);
-                    this.conformPointToShape(p1, off1, conformingPointB);
-                    this.conformPointToShape(p2, off2, conformingPointC);
+                    const isStickyA = this.conformPointToShape(p0, off0, conformingPointA);
+                    const isStickyB = this.conformPointToShape(p1, off1, conformingPointB)
+                    const isStickyC = this.conformPointToShape(p2, off2, conformingPointC);
+                    const renderA = !(isStickyA && this.params.conformCutStickyVertices);
+                    const renderB = !(isStickyB && this.params.conformCutStickyVertices);
+                    const renderC = !(isStickyC && this.params.conformCutStickyVertices);
                     context.beginPath();
-                    context.moveTo(conformingPointA[0], conformingPointA[1]);
-                    this.params.mapLineLengthToProps && this.lineLengthToStrokeProps(conformingPointA, conformingPointB, context);
-                    context.lineTo(conformingPointB[0], conformingPointB[1]);
-                    this.params.mapLineLengthToProps && this.lineLengthToStrokeProps(conformingPointB, conformingPointC, context);
-                    context.lineTo(conformingPointC[0], conformingPointC[1]);
-                    this.params.mapLineLengthToProps && this.lineLengthToStrokeProps(conformingPointC, conformingPointA, context);
-                    context.lineTo(conformingPointA[0], conformingPointA[1]);
+                    if (renderA && renderB) {
+                        context.moveTo(conformingPointA[0], conformingPointA[1]);
+                        this.params.mapLineLengthToProps && this.lineLengthToStrokeProps(conformingPointA, conformingPointB, context);
+                        context.lineTo(conformingPointB[0], conformingPointB[1]);
+                    }
+                    if (renderB && renderC) {
+                        context.moveTo(conformingPointB[0], conformingPointB[1]);
+                        this.params.mapLineLengthToProps && this.lineLengthToStrokeProps(conformingPointB, conformingPointC, context);
+                        context.lineTo(conformingPointC[0], conformingPointC[1]);
+                    }
+                    if (renderC && renderA) {
+                        context.moveTo(conformingPointC[0], conformingPointC[1]);
+                        this.params.mapLineLengthToProps && this.lineLengthToStrokeProps(conformingPointC, conformingPointA, context);
+                        context.lineTo(conformingPointA[0], conformingPointA[1]);
+                    }
                     context.stroke();
                 }
                 break;
@@ -201,6 +213,7 @@ class AnimatedPointSet {
         }
     };
     conformPointToShape(inputPoint, inputPointOffset, resultPointRef) {
+        let isSticky = false;
         const w = this.state.width;
         const h = this.state.height;
         const x = clamp(inputPoint[0] + inputPointOffset[0], 0, 1);
@@ -209,7 +222,7 @@ class AnimatedPointSet {
             case CONFORM_SHAPE_TYPE.NONE: {
                 resultPointRef[0] = x * w;
                 resultPointRef[1] = y * h;
-                break;
+                return isSticky;
             }
             case CONFORM_SHAPE_TYPE.CIRCLE: {
                 const dx = 0.5 - x;
@@ -220,14 +233,15 @@ class AnimatedPointSet {
                 let r = this.params.conformCircleRadius * Math.pow(d / dmax, this.params.conformCirclePower);
                 if (Math.abs(r - this.params.conformCircleRadius) < this.params.conformCircleStickiness) {
                     r = this.params.conformCircleRadius;
+                    isSticky = true;
                 }
                 const k = Math.min(w, h);
                 resultPointRef[0] = this.params.conformCircleCenterX * w + k * r * Math.cos(alpha);
                 resultPointRef[1] = this.params.conformCircleCenterY * h + k * r * Math.sin(alpha);
-                break;
+                return isSticky;
             }
             case CONFORM_SHAPE_TYPE.RECTANGLE:
-                break;
+                return isSticky;
         }
     }
     lineLengthToStrokeProps(p1, p2, context) {
@@ -237,7 +251,6 @@ class AnimatedPointSet {
         const maxLength = this.params.conformToShape === CONFORM_SHAPE_TYPE.CIRCLE
             ? this.params.conformCircleRadius * 2 * Math.min(this.state.width, this.state.height)
             : Math.sqrt(this.state.width * this.state.width + this.state.height * this.state.height);
-        // const normLength = length / maxLength;
         const normLength = clamp(length / maxLength, 0, this.params.opacityCutoffLength) / this.params.opacityCutoffLength;
         const opacity = this.params.minOpacity + (1 - normLength) * (this.params.maxOpacity - this.params.minOpacity);
         context.strokeStyle = "rgba(255, 255, 255, " + opacity + ")";

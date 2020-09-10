@@ -26,6 +26,7 @@ const elements = {
     conformRectangleOffsetY: document.querySelector("#conform-rectange-offset-y"),
     conformRectangleWidth: document.querySelector("#conform-rectangle-width"),
     conformRectangleHeight: document.querySelector("#conform-rectangle-height"),
+    conformCutStickyVertices: document.querySelector("#conform-cut-sticky-vertices"),
     dumpParams: document.querySelector("#dump-params"),
 };
 
@@ -44,6 +45,7 @@ const invalidateElements = () => {
     elements.conformToShape.value = conformToShape;
     elements.conformCirclePower.value = animatedPointSet.params.conformCirclePower;
     elements.conformCircleStickiness.value = animatedPointSet.params.conformCircleStickiness;
+    elements.conformCutStickyVertices.checked = animatedPointSet.params.conformCutStickyVertices;
     const allElems = elements.conformToShape.parentElement.children;
     for (let i = 0; i < allElems.length; i++) {
         const elem = allElems[i];
@@ -182,6 +184,10 @@ elements.conformCircleCenterX.addEventListener("change", () => {
 
 elements.conformCircleCenterY.addEventListener("change", () => {
     animatedPointSet.params.conformCircleCenterY = +elements.conformCircleCenterY.value;
+});
+
+elements.conformCutStickyVertices.addEventListener("change", () => {
+    animatedPointSet.params.conformCutStickyVertices = elements.conformCutStickyVertices.checked;
 });
 
 elements.dumpParams.addEventListener("click", () => {
