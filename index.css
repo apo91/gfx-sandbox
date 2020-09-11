@@ -13,7 +13,7 @@ body {
     flex-direction: column;
     position: fixed;
     top: 0;
-    right : 0;
+    right : 400px;
     bottom: 0;
     background: rgba(32, 123, 432, 0.5);
     overflow-y: auto;

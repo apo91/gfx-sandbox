@@ -1,6 +1,69 @@
 let seed = Math.floor(Math.random() * 1000000).toString();
 const animatedPointSet = new AnimatedPointSet(new Math.seedrandom(seed));
 
+const conformToShapeIsCircle = params => params.conformToShape === "CIRCLE";
+
+const paramsUI = new ParamsUI([
+    {
+        maxPoints: { type: "number", min: 3, max: 300, step: 1, initial: 100 },
+    },
+    {
+        connectivityType: {
+            type: "variant",
+            options: ["DELAUNAY", "COMPLETE_GRAPH"],
+            initial: "DELAUNAY",
+        },
+        motionType: {
+            type: "variant",
+            options: ["OFFSET_CHANGE", "VELOCITY_CHANGE", "DIRECTION_CHANGE"],
+            initial: "DIRECTION_CHANGE",
+        }
+    },
+    {
+        maxOffset: { type: "number", min: 0, max: 0.1, step: 0.001, initial: 0.05 },
+        maxVelocity: { type: "number", min: 0, max: 0.05, step: 0.001, initial: 0.025 },
+    },
+    {
+        mapLineLengthToProps: { type: "boolean", initial: true },
+        minOpacity: { type: "number", min: 0, max: 1, step: 0.001, initial: 0 },
+        maxOpacity: { type: "number", min: 0, max: 1, step: 0.001, initial: 1 },
+        opacityCutoffLength: { type: "number", min: 0, max: 1, step: 0.001, initial: 0.1 },
+    },
+    {
+        conformToShape: {
+            type: "variant",
+            options: ["NONE", "CIRCLE", "RECTANGLE"],
+            initial: "NONE",
+        },
+        conformCircleRadius:
+            { predicate: conformToShapeIsCircle, type: "number", min: 0, max: 0.5, step: 0.001, initial: 0.1, },
+        conformCirclePower:
+            { predicate: conformToShapeIsCircle, type: "number", min: 0, max: 4, step: 0.001, initial: 0.5, },
+        conformCircleStickiness:
+            { predicate: conformToShapeIsCircle, type: "number", min: 0, max: 0.1, step: 0.001, initial: 0.05, },
+        conformCircleCenterX:
+            { predicate: conformToShapeIsCircle, type: "number", min: 0, max: 1, step: 0.001, initial: 0.5, },
+        conformCircleCenterY:
+            { predicate: conformToShapeIsCircle, type: "number", min: 0, max: 1, step: 0.001, initial: 0.5, },
+        conformCutStickyVertices:
+            { predicate: conformToShapeIsCircle, type: "boolean", initial: true, },
+    }
+    // <div class="controls-group">
+
+    //     <label for="conform-rectangle-offset-x">Conform rectangle offset X:</label>
+    //     <input id="conform-rectangle-offset-x" type="range" min="0" max="1" value="0.5" step="0.001">
+    //     <label for="conform-rectangle-offset-y">Conform rectangle offset Y:</label>
+    //     <input id="conform-rectangle-offset-y" type="range" min="0" max="1" value="0.5" step="0.001">
+    //     <label for="conform-rectangle-width">Conform rectangle width:</label>
+    //     <input id="conform-rectangle-width" type="range" min="0" max="1" value="0.1" step="0.001">
+    //     <label for="conform-rectangle-height">Conform rectangle height:</label>
+    //     <input id="conform-rectangle-height" type="range" min="0" max="1" value="0.1" step="0.001">
+
+    //     <label for="conform-cut-sticky-vertices">Conform cut sticky vertices:</label>
+    //     <input id="conform-cut-sticky-vertices" type="checkbox" checked="checked">
+    // </div>
+], animatedPointSet.params);
+
 const elements = {
     canvas: document.querySelector("canvas"),
     seed: document.querySelector("#seed"),
@@ -97,6 +160,7 @@ const tick = () => {
 animatedPointSet.randomizeParams();
 animatedPointSet.randomizeState();
 invalidateElements();
+paramsUI.invalidate();
 resizeCanvas();
 tick();
 
