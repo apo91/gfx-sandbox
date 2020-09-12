@@ -8,8 +8,7 @@ class ParamsUI {
     constructor(paramsModel, targetObject) {
         this.targetObject = targetObject;
         this.paramElemByName = {};
-        this.paramTypeByName = {};
-        this.paramPredicateByName = {};
+        this.paramSpecByName = {};
         if (!ParamsUI_paramsContainer) {
             const container = document.createElement("DIV");
             container.style.display = "flex";
@@ -34,8 +33,7 @@ class ParamsUI {
                         m => m[0].toLowerCase().trim())
                     .filter(w => w.length > 0);
                 const paramSpec = paramsGroup[paramName];
-                this.paramTypeByName[paramName] = paramSpec.type;
-                this.paramPredicateByName[paramName] = paramSpec.predicate;
+                this.paramSpecByName[paramName] = paramSpec;
                 const id = "paramsui" + ParamsUI_instanceCounter + "-" + nameWords.join("-");
                 const labelElem = document.createElement("LABEL");
                 labelElem.setAttribute("for", id);
@@ -101,11 +99,12 @@ class ParamsUI {
     }
     invalidate() {
         for (const paramName in this.targetObject) {
+            const paramSpec = this.paramSpecByName[paramName];
             const paramElem = this.paramElemByName[paramName];
             if (!paramElem)
                 continue;
             const paramValue = this.targetObject[paramName];
-            switch (this.paramTypeByName[paramName]) {
+            switch (paramSpec.type) {
                 case "number":
                 case "variant": {
                     paramElem.value = paramValue;
@@ -116,7 +115,7 @@ class ParamsUI {
                     break;
                 }
             }
-            const predicate = this.paramPredicateByName[paramName];
+            const predicate = paramSpec.predicate;
             const displayStyle = (!predicate || predicate(this.targetObject)) ? "initial" : "none";
             paramElem.style.display = displayStyle;
             paramElem.previousSibling.style.display = displayStyle;
