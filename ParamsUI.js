@@ -5,8 +5,8 @@ let ParamsUI_instanceCounter = 0;
 let ParamsUI_paramsContainer = null;
 
 class ParamsUI {
-    constructor(paramsModel, targetObject) {
-        this.targetObject = targetObject;
+    constructor(options) {
+        this.targetObject = options.target;
         this.paramElemByName = {};
         this.paramSpecByName = {};
         if (!ParamsUI_paramsContainer) {
@@ -22,11 +22,48 @@ class ParamsUI {
             document.body.insertAdjacentElement("beforeend", container);
             ParamsUI_paramsContainer = container;
         }
-        for (const paramsGroup of paramsModel) {
+        const randomizationGroupContainer = document.createElement("DIV");
+        randomizationGroupContainer.style.display = "flex";
+        randomizationGroupContainer.style.flexDirection = "column";
+        randomizationGroupContainer.style.padding = ParamsUI_GROUP_PADDING;
+        const seedLabelElem = document.createElement("LABEL");
+        seedLabelElem.setAttribute("for", "seed");
+        seedLabelElem.style.color = ParamsUI_LABEL_COLOR;
+        seedLabelElem.innerHTML = "Seed:";
+        randomizationGroupContainer.insertAdjacentElement("beforeend", seedLabelElem);
+        const seedInputElem = document.createElement("INPUT");
+        seedInputElem.id = "paramsui" + ParamsUI_instanceCounter + "-seed";
+        seedInputElem.value = options.initialSeed;
+        seedInputElem.style.marginBottom = "8px";
+        randomizationGroupContainer.insertAdjacentElement("beforeend", seedInputElem);
+        const seedButtonsContainer = document.createElement("DIV");
+        seedButtonsContainer.style.display = "flex";
+        seedButtonsContainer.style.flexDirection = "row";
+        seedButtonsContainer.style.justifyContent = "space-between";
+        const applySeedButton = document.createElement("BUTTON");
+        applySeedButton.innerHTML = "Apply";
+        applySeedButton.style.width = "48%";
+        applySeedButton.addEventListener("click", () => {
+            options.onApplySeed(seedInputElem.value);
+        });
+        seedButtonsContainer.insertAdjacentElement("beforeend", applySeedButton);
+        const randomizeSeedButton = document.createElement("BUTTON");
+        randomizeSeedButton.innerHTML = "Randomize";
+        randomizeSeedButton.style.width = "48%";
+        randomizeSeedButton.addEventListener("click", () => {
+            const newSeed = Math.floor(Date.now() + Math.random() * 1000000).toString();
+            seedInputElem.value = newSeed;
+            options.onApplySeed(newSeed);
+        });
+        seedButtonsContainer.insertAdjacentElement("beforeend", randomizeSeedButton);
+        randomizationGroupContainer.insertAdjacentElement("beforeend", seedButtonsContainer);
+        ParamsUI_paramsContainer.insertAdjacentElement("beforeend", randomizationGroupContainer);
+        for (const paramsGroup of options.params) {
             const groupContainer = document.createElement("DIV");
             groupContainer.style.display = "flex";
             groupContainer.style.flexDirection = "column";
             groupContainer.style.padding = ParamsUI_GROUP_PADDING;
+            groupContainer.style.borderTop = "1px solid rgba(255, 255, 255, 0.25)";
             for (const paramName in paramsGroup) {
                 const nameWords = Array
                     .from(paramName.matchAll(/[A-Z]?[^A-Z]*/g),
@@ -51,6 +88,7 @@ class ParamsUI {
                         inputElem.setAttribute("max", paramSpec.max);
                         inputElem.setAttribute("step", paramSpec.step);
                         inputElem.setAttribute("value", paramSpec.initial);
+                        inputElem.style.marginBottom = "8px";
                         inputElem.addEventListener("change", () => {
                             this.targetObject[paramName] = inputElem.value;
                             this.invalidate();
@@ -70,6 +108,7 @@ class ParamsUI {
                             selectElem.insertAdjacentElement("beforeend", optionElem);
                         }
                         selectElem.setAttribute("value", paramSpec.initial);
+                        selectElem.style.marginBottom = "8px";
                         selectElem.addEventListener("change", () => {
                             this.targetObject[paramName] = selectElem.value;
                             this.invalidate();
@@ -83,6 +122,7 @@ class ParamsUI {
                         inputElem.id = id;
                         inputElem.setAttribute("type", "checkbox");
                         inputElem.checked = paramSpec.initial;
+                        inputElem.style.marginBottom = "8px";
                         inputElem.addEventListener("change", () => {
                             this.targetObject[paramName] = inputElem.checked;
                             this.invalidate();
@@ -95,6 +135,18 @@ class ParamsUI {
             }
             ParamsUI_paramsContainer.insertAdjacentElement("beforeend", groupContainer);
         }
+        const groupContainer = document.createElement("DIV");
+        groupContainer.style.display = "flex";
+        groupContainer.style.flexDirection = "column";
+        groupContainer.style.padding = ParamsUI_GROUP_PADDING;
+        groupContainer.style.borderTop = "1px solid rgba(255, 255, 255, 0.25)";
+        const dumpParamsButton = document.createElement("BUTTON");
+        dumpParamsButton.innerHTML = "Dump params (JSON)";
+        dumpParamsButton.addEventListener("click", () => {
+            console.log(JSON.stringify(options.target, null, 4));
+        });
+        groupContainer.insertAdjacentElement("beforeend", dumpParamsButton);
+        ParamsUI_paramsContainer.insertAdjacentElement("beforeend", groupContainer);
         ParamsUI_instanceCounter++;
     }
     invalidate() {
