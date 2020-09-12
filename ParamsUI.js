@@ -45,6 +45,7 @@ class ParamsUI {
         applySeedButton.style.width = "48%";
         applySeedButton.addEventListener("click", () => {
             options.onApplySeed(seedInputElem.value);
+            this.invalidate();
         });
         seedButtonsContainer.insertAdjacentElement("beforeend", applySeedButton);
         const randomizeSeedButton = document.createElement("BUTTON");
@@ -54,6 +55,7 @@ class ParamsUI {
             const newSeed = Math.floor(Date.now() + Math.random() * 1000000).toString();
             seedInputElem.value = newSeed;
             options.onApplySeed(newSeed);
+            this.invalidate();
         });
         seedButtonsContainer.insertAdjacentElement("beforeend", randomizeSeedButton);
         randomizationGroupContainer.insertAdjacentElement("beforeend", seedButtonsContainer);
@@ -148,6 +150,8 @@ class ParamsUI {
         groupContainer.insertAdjacentElement("beforeend", dumpParamsButton);
         ParamsUI_paramsContainer.insertAdjacentElement("beforeend", groupContainer);
         ParamsUI_instanceCounter++;
+        options.onApplySeed(options.initialSeed);
+        this.invalidate();
     }
     invalidate() {
         for (const paramName in this.targetObject) {
