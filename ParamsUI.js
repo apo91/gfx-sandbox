@@ -73,6 +73,7 @@ class ParamsUI {
                     .filter(w => w.length > 0);
                 const paramSpec = paramsGroup[paramName];
                 this.paramSpecByName[paramName] = paramSpec;
+                this.targetObject[paramName] = paramSpec.initial;
                 const id = "paramsui" + ParamsUI_instanceCounter + "-" + nameWords.join("-");
                 const labelElem = document.createElement("LABEL");
                 labelElem.setAttribute("for", id);
@@ -127,6 +128,20 @@ class ParamsUI {
                         inputElem.style.marginBottom = "8px";
                         inputElem.addEventListener("change", () => {
                             this.targetObject[paramName] = inputElem.checked;
+                            this.invalidate();
+                        });
+                        groupContainer.insertAdjacentElement("beforeend", inputElem);
+                        this.paramElemByName[paramName] = inputElem;
+                        break;
+                    }
+                    case "color": {
+                        const inputElem = document.createElement("INPUT");
+                        inputElem.id = id;
+                        inputElem.setAttribute("data-jscolor", "");
+                        inputElem.value = paramSpec.initial;
+                        inputElem.style.marginBottom = "8px";
+                        inputElem.addEventListener("change", () => {
+                            this.targetObject[paramName] = inputElem.value;
                             this.invalidate();
                         });
                         groupContainer.insertAdjacentElement("beforeend", inputElem);

@@ -30,6 +30,8 @@ class AnimatedPointSet {
             motionType: MOTION_TYPE.DIRECTION_CHANGE,
             maxVelocity: 0,
             maxOffset: 0,
+            strokeWidth: 0.25,
+            strokeColor: "rgba(255, 255, 255, 1)",
             mapLineLengthToProps: false,
             minOpacity: 0,
             maxOpacity: 0,
@@ -137,8 +139,9 @@ class AnimatedPointSet {
         this.state.height = h;
         this.state.aspectRatio = w / h;
         context.clearRect(0, 0, w, h);
-        context.lineWidth = 0.25;
         context.lineCap = "round";
+        context.lineWidth = this.params.strokeWidth;
+        context.strokeStyle = this.params.strokeColor;
         let conformingPointA = this.tempArray1;
         let conformingPointB = this.tempArray2;
         let conformingPointC = this.tempArray3;
@@ -160,6 +163,7 @@ class AnimatedPointSet {
                     const renderA = !(isStickyA && this.params.conformCutStickyVertices);
                     const renderB = !(isStickyB && this.params.conformCutStickyVertices);
                     const renderC = !(isStickyC && this.params.conformCutStickyVertices);
+                    context.save();
                     context.beginPath();
                     if (renderA && renderB) {
                         context.moveTo(conformingPointA[0], conformingPointA[1]);
@@ -177,6 +181,7 @@ class AnimatedPointSet {
                         context.lineTo(conformingPointA[0], conformingPointA[1]);
                     }
                     context.stroke();
+                    context.restore();
                 }
                 break;
             }
@@ -202,7 +207,7 @@ class AnimatedPointSet {
         }
         if (this.params.conformToShape === CONFORM_SHAPE_TYPE.CIRCLE) {
             context.lineWidth = 4;
-            context.strokeStyle = "rgba(255, 255, 255, 1)";
+            context.strokeStyle = this.params.strokeColor;
             context.beginPath();
             context.arc(
                 this.params.conformCircleCenterX * w,
@@ -253,6 +258,6 @@ class AnimatedPointSet {
             : Math.sqrt(this.state.width * this.state.width + this.state.height * this.state.height);
         const normLength = clamp(length / maxLength, 0, this.params.opacityCutoffLength) / this.params.opacityCutoffLength;
         const opacity = this.params.minOpacity + (1 - normLength) * (this.params.maxOpacity - this.params.minOpacity);
-        context.strokeStyle = "rgba(255, 255, 255, " + opacity + ")";
+        context.globalAlpha = opacity;
     }
 }
