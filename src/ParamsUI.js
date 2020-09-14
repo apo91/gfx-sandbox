@@ -7,7 +7,7 @@ let ParamsUI_paramsContainer = null;
 class ParamsUI {
     constructor(options) {
         this.targetObject = options.target;
-        this.paramElemByName = {};
+        this.paramElemsByName = {};
         this.paramSpecByName = {};
         if (!ParamsUI_paramsContainer) {
             const container = document.createElement("DIV");
@@ -97,7 +97,9 @@ class ParamsUI {
                             this.invalidate();
                         });
                         groupContainer.insertAdjacentElement("beforeend", inputElem);
-                        this.paramElemByName[paramName] = inputElem;
+                        this.paramElemsByName[paramName] = {
+                            numberInput: inputElem
+                        };
                         break;
                     }
                     case "variant": {
@@ -117,7 +119,9 @@ class ParamsUI {
                             this.invalidate();
                         });
                         groupContainer.insertAdjacentElement("beforeend", selectElem);
-                        this.paramElemByName[paramName] = selectElem;
+                        this.paramElemsByName[paramName] = {
+                            variantSelect: selectElem
+                        };
                         break;
                     }
                     case "boolean": {
@@ -131,21 +135,75 @@ class ParamsUI {
                             this.invalidate();
                         });
                         groupContainer.insertAdjacentElement("beforeend", inputElem);
-                        this.paramElemByName[paramName] = inputElem;
+                        this.paramElemsByName[paramName] = {
+                            booleanCheckbox: inputElem
+                        };
                         break;
                     }
                     case "color": {
-                        const inputElem = document.createElement("INPUT");
-                        inputElem.id = id;
-                        inputElem.setAttribute("data-jscolor", "");
-                        inputElem.value = paramSpec.initial;
-                        inputElem.style.marginBottom = "8px";
-                        inputElem.addEventListener("change", () => {
-                            this.targetObject[paramName] = inputElem.value;
+                        const selectElem = document.createElement("SELECT");
+                        for (const option of ["COLOR", "GRADIENT"]) {
+                            const optionElem = document.createElement("OPTION");
+                            optionElem.setAttribute("value", option);
+                            optionElem.innerHTML = option;
+                            selectElem.insertAdjacentElement("beforeend", optionElem);
+                        }
+                        selectElem.setAttribute("value", "COLOR"); // paramSpec.initial);
+                        selectElem.style.marginBottom = "8px";
+                        groupContainer.insertAdjacentElement("beforeend", selectElem);
+
+                        const colorInputElem = document.createElement("INPUT");
+                        colorInputElem.id = id + "-jscolor";
+                        colorInputElem.setAttribute("data-jscolor", "");
+                        colorInputElem.value = paramSpec.initial;
+                        colorInputElem.style.marginBottom = "8px";
+                        colorInputElem.style.display = selectElem.value === "COLOR" ? "initial" : "none";
+                        colorInputElem.addEventListener("change", () => {
+                            this.targetObject[paramName] = colorInputElem.value;
                             this.invalidate();
                         });
-                        groupContainer.insertAdjacentElement("beforeend", inputElem);
-                        this.paramElemByName[paramName] = inputElem;
+                        groupContainer.insertAdjacentElement("beforeend", colorInputElem);
+                        const gradientDirectionInputElem = document.createElement("INPUT");
+                        const gradientPickerElem = document.createElement("DIV");
+                        const gp = new Grapick({ el: gradientPickerElem });
+                        const handleGradientPropertyChange = () => {
+                            this.targetObject[paramName] = {
+                                direction: gradientDirectionInputElem.value.split(" ").map(s => +s.trim()),
+                                colorStops: gp.getHandlers().map(h => [h.getPosition() / 100, h.getColor()]),
+                            };
+                        }
+                        gradientDirectionInputElem.id = id + "-direction";
+                        gradientDirectionInputElem.value = "0 0 1 0";
+                        gradientDirectionInputElem.style.marginBottom = "8px";
+                        gradientDirectionInputElem.style.display = selectElem.value === "COLOR" ? "none" : "initial";
+                        gradientDirectionInputElem.addEventListener("change", handleGradientPropertyChange);
+                        groupContainer.insertAdjacentElement("beforeend", gradientDirectionInputElem);
+                        gradientPickerElem.id = id + "-gp";
+                        gradientPickerElem.style.display = selectElem.value === "GRADIENT" ? "initial" : "none";
+                        gp.on("change", handleGradientPropertyChange);
+                        groupContainer.insertAdjacentElement("beforeend", gradientPickerElem);
+                        selectElem.addEventListener("change", () => {
+                            switch (selectElem.value) {
+                                case "COLOR": {
+                                    colorInputElem.style.display = "initial";
+                                    gradientDirectionInputElem.style.display = "none";
+                                    gradientPickerElem.style.display = "none";
+                                    break;
+                                }
+                                case "GRADIENT": {
+                                    colorInputElem.style.display = "none";
+                                    gradientDirectionInputElem.style.display = "initial";
+                                    gradientPickerElem.style.display = "initial";
+                                    break;
+                                }
+                            }
+                        });
+                        this.paramElemsByName[paramName] = {
+                            colorInput: colorInputElem,
+                            gradientDirectionInput: gradientDirectionInputElem,
+                            gradientColorStopsPicker: gradientPickerElem,
+                            grapick: gp,
+                        };
                         break;
                     }
                 }
@@ -171,25 +229,48 @@ class ParamsUI {
     invalidate() {
         for (const paramName in this.targetObject) {
             const paramSpec = this.paramSpecByName[paramName];
-            const paramElem = this.paramElemByName[paramName];
-            if (!paramElem)
+            const paramElems = this.paramElemsByName[paramName];
+            if (!paramElems)
                 continue;
             const paramValue = this.targetObject[paramName];
+            const predicate = paramSpec.predicate;
+            const displayStyle = (!predicate || predicate(this.targetObject)) ? "initial" : "none";
             switch (paramSpec.type) {
                 case "number":
+                    paramElems.numberInput.value = paramValue;
+                    paramElems.numberInput.style.display = displayStyle;
+                    paramElems.numberInput.previousSibling.style.display = displayStyle;
+                    break;
                 case "variant": {
-                    paramElem.value = paramValue;
+                    paramElems.variantSelect.value = paramValue;
+                    paramElems.variantSelect.style.display = displayStyle;
+                    paramElems.variantSelect.previousSibling.style.display = displayStyle;
                     break;
                 }
                 case "boolean": {
-                    paramElem.checked = paramValue;
+                    paramElems.booleanCheckbox.checked = paramValue;
+                    paramElems.booleanCheckbox.style.display = displayStyle;
+                    paramElems.booleanCheckbox.previousSibling.style.display = displayStyle;
+                    break;
+                }
+                case "color": {
+                    switch (typeof paramValue) {
+                        case "string": {
+                            paramElems.colorInput.style.display = "initial";
+                            paramElems.gradientDirectionInput.style.display = "none";
+                            paramElems.gradientColorStopsPicker.style.display = "none";
+                            break;
+                        }
+                        case "object": {
+                            paramElems.colorInput.style.display = "none";
+                            paramElems.gradientDirectionInput.style.display = "initial";
+                            paramElems.gradientColorStopsPicker.style.display = "initial";
+                            break;
+                        }
+                    }
                     break;
                 }
             }
-            const predicate = paramSpec.predicate;
-            const displayStyle = (!predicate || predicate(this.targetObject)) ? "initial" : "none";
-            paramElem.style.display = displayStyle;
-            paramElem.previousSibling.style.display = displayStyle;
         }
     }
 }
