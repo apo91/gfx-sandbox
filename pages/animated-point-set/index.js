@@ -77,6 +77,7 @@ const context = canvas.getContext("2d");
 
 let prevTickTimestamp = Date.now();
 const tick = () => {
+    restartHooks();
     const currentTickTimestamp = Date.now();
     const delta = (currentTickTimestamp - prevTickTimestamp) / 1000;
     prevTickTimestamp = currentTickTimestamp;

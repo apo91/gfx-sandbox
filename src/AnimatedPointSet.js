@@ -59,15 +59,7 @@ class AnimatedPointSet {
             directions: null,
             offsets: null,
             triangles: null,
-            lastParsedStrokeColor: null,
-            strokeStyle: {
-                deps: {
-                    strokeColor: null,
-                    conformToShape: null,
-                    conformCircleRadius: null,
-                },
-                value: null,
-            },
+            strokeStyle: null,
         };
     }
     roll(lo, hi) {
@@ -102,26 +94,21 @@ class AnimatedPointSet {
         this.state.offsets = Array.from({ length: this.state.pointsCount }, () => [0, 0]);
     }
     syncParamsToState(context) {
-        const strokeColor = this.params.strokeColor;
-        const conformToShape = this.params.conformToShape;
-        const conformCircleRadius = this.params.conformCircleRadius
-        if (
-            strokeColor !== this.state.strokeStyle.deps.strokeColor ||
-            conformToShape !== this.state.strokeStyle.deps.conformToShape ||
-            conformCircleRadius !== this.state.strokeStyle.deps.conformCircleRadius
-        ) {
-            this.state.strokeStyle.deps.strokeColor = strokeColor;
-            this.state.strokeStyle.deps.conformToShape = conformToShape;
-            this.state.strokeStyle.deps.conformCircleRadius = conformCircleRadius;
-            if (typeof strokeColor === "string") {
-                this.state.strokeStyle.value = strokeColor;
+        useEffect(() => {
+            if (this.params.connectivityType === CONNECTIVITY_TYPE.DELAUNAY) {
+                this.state.triangles = Delaunay.triangulate(this.state.points);
+            }
+        }, [this.params.connectivityType]);
+        useEffect(() => {
+            if (typeof this.params.strokeColor === "string") {
+                this.state.strokeStyle = this.params.strokeColor;
             } else {
                 const w = context.canvas.width;
                 const h = context.canvas.height;
-                const [x0, y0, x1, y1] = strokeColor.direction;
+                const [x0, y0, x1, y1] = this.params.strokeColor.direction;
                 let gradient;
-                if (conformToShape === CONFORM_SHAPE_TYPE.CIRCLE) {
-                    const r = conformCircleRadius;
+                if (this.params.conformToShape === CONFORM_SHAPE_TYPE.CIRCLE) {
+                    const r = this.params.conformCircleRadius;
                     const d = r * 2;
                     const offsetX = this.params.conformCircleCenterX - r;
                     const offsetY = this.params.conformCircleCenterY - r;
@@ -131,12 +118,16 @@ class AnimatedPointSet {
                 } else {
                     gradient = context.createLinearGradient(x0 * w, y0 * h, x1 * w, y1 * h);
                 }
-                for (const colorStop of strokeColor.colorStops) {
+                for (const colorStop of this.params.strokeColor.colorStops) {
                     gradient.addColorStop(colorStop[0], colorStop[1]);
                 }
-                this.state.strokeStyle.value = gradient;
+                this.state.strokeStyle = gradient;
             }
-        }
+        }, [
+            this.params.strokeColor,
+            this.params.conformToShape,
+            this.params.conformCircleRadius
+        ]);
     }
     tick(delta) {
         switch (this.params.motionType) {
@@ -188,7 +179,7 @@ class AnimatedPointSet {
         context.clearRect(0, 0, w, h);
         context.lineCap = "round";
         context.lineWidth = this.params.strokeWidth;
-        context.strokeStyle = this.state.strokeStyle.value;
+        context.strokeStyle = this.state.strokeStyle;
         let conformingPointA = this.tempArray1;
         let conformingPointB = this.tempArray2;
         let conformingPointC = this.tempArray3;
