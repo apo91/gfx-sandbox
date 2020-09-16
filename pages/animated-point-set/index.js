@@ -1,20 +1,17 @@
-let seed = Math.floor(Math.random() * 1000000).toString();
+const initialSeed = Math.floor(Math.random() * 1000000).toString();
 
-const animatedPointSet = new AnimatedPointSet(new Math.seedrandom(seed));
+const animatedPointSet = new AnimatedPointSet(new Math.seedrandom(initialSeed));
 
 const conformToShapeIsCircle = params => params.conformToShape === "CIRCLE";
 
 const paramsUI = new ParamsUI({
     target: animatedPointSet.params,
-    initialSeed: seed,
-    onApplySeed: seed => {
-        animatedPointSet.rng = new Math.seedrandom(seed);
-        animatedPointSet.randomizeParams();
-        animatedPointSet.randomizeState();
-    },
+    initialSeed: initialSeed,
+    onApplySeed: seed => animatedPointSet.randomize(seed),
     params: [
         {
-            maxPoints: { type: "number", min: 3, max: 1000, step: 1, initial: 100 },
+            maxPoints:
+                { type: "number", min: 3, max: 1000, step: 1, initial: 100, randomize: false },
         },
         {
             connectivityType: {
@@ -87,9 +84,6 @@ const tick = () => {
     requestAnimationFrame(tick);
 };
 
-// animatedPointSet.randomizeParams();
-// animatedPointSet.randomizeState();
-// paramsUI.invalidate();
 resizeCanvas();
 tick();
 

@@ -54,6 +54,7 @@ class ParamsUI {
         randomizeSeedButton.addEventListener("click", () => {
             const newSeed = Math.floor(Date.now() + Math.random() * 1000000).toString();
             seedInputElem.value = newSeed;
+            this.randomizeParams(newSeed);
             options.onApplySeed(newSeed);
             this.invalidate();
         });
@@ -148,7 +149,7 @@ class ParamsUI {
                             optionElem.innerHTML = option;
                             selectElem.insertAdjacentElement("beforeend", optionElem);
                         }
-                        selectElem.setAttribute("value", "COLOR"); // paramSpec.initial);
+                        selectElem.setAttribute("value", "COLOR");
                         selectElem.style.marginBottom = "8px";
                         groupContainer.insertAdjacentElement("beforeend", selectElem);
 
@@ -226,6 +227,41 @@ class ParamsUI {
         options.onApplySeed(options.initialSeed);
         this.invalidate();
     }
+    randomizeParams(seed) {
+        const rng = new Math.seedrandom(seed);
+        for (const paramName in this.paramSpecByName) {
+            const paramSpec = this.paramSpecByName[paramName];
+            if (paramSpec.randomize === false)
+                continue;
+            switch (paramSpec.type) {
+                case "number": {
+                    this.targetObject[paramName] = paramSpec.min +
+                        paramSpec.step * Math.floor(rng() * (paramSpec.max - paramSpec.min) / paramSpec.step);
+                    break;
+                }
+                case "variant": {
+                    this.targetObject[paramName] =
+                        paramSpec.options[Math.floor(rng() * paramSpec.options.length)];
+                    break;
+                }
+                case "boolean": {
+                    this.targetObject[paramName] = rng() > 0.5;
+                    break;
+                }
+                case "color": {
+                    this.targetObject[paramName] = "rgba("
+                        + Math.floor(rng() * 255) + ", "
+                        + Math.floor(rng() * 255) + ", "
+                        + Math.floor(rng() * 255) + ", 1)";
+                    break;
+                }
+            }
+            // this.targetObject[paramName] = {
+            //     direction: gradientDirectionInputElem.value.split(" ").map(s => +s.trim()),
+            //     colorStops: gp.getHandlers().map(h => [h.getPosition() / 100, h.getColor()]),
+            // };
+        }
+    }
     invalidate() {
         for (const paramName in this.targetObject) {
             const paramSpec = this.paramSpecByName[paramName];
@@ -236,11 +272,12 @@ class ParamsUI {
             const predicate = paramSpec.predicate;
             const displayStyle = (!predicate || predicate(this.targetObject)) ? "initial" : "none";
             switch (paramSpec.type) {
-                case "number":
+                case "number": {
                     paramElems.numberInput.value = paramValue;
                     paramElems.numberInput.style.display = displayStyle;
                     paramElems.numberInput.previousSibling.style.display = displayStyle;
                     break;
+                }
                 case "variant": {
                     paramElems.variantSelect.value = paramValue;
                     paramElems.variantSelect.style.display = displayStyle;

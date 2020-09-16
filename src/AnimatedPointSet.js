@@ -64,28 +64,8 @@ class AnimatedPointSet {
             strokeStyle: null,
         };
     }
-    roll(lo, hi) {
-        return lo + this.rng() * (hi - lo);
-    }
-    rollVariant(variants) {
-        return variants[Math.floor(this.rng() * variants.length)];
-    }
-    randomizeParams() {
-        // this.params.connectivityType =
-        //     this.params.maxPoints > 100
-        //         ? CONNECTIVITY_TYPE.DELAUNAY
-        //         : this.rollVariant(Object.values(CONNECTIVITY_TYPE));
-        // this.params.motionType = this.rollVariant(Object.values(MOTION_TYPE));
-        this.params.maxVelocity = this.roll(0, 0.05);
-        this.params.maxOffset = this.roll(0, 0.1);
-        this.params.mapLineLengthToProps = this.rollVariant([true, false]);
-        this.params.minOpacity = this.roll(0, 0.5);
-        this.params.maxOpacity = this.roll(0.5, 1);
-        this.params.opacityCutoffLength = this.roll(0, 0.5);
-        this.params.conformCirclePower = this.roll(0, 4);
-        this.params.conformCircleStickiness = this.roll(0, 0.1);
-    }
-    randomizeState() {
+    randomize(seed) {
+        this.rng = new Math.seedrandom(seed);
         this.state.pointsCount = Math.floor(3 + this.rng() * this.params.maxPoints - 3);
         this.state.points = Array.from({ length: this.state.pointsCount }, () => [this.rng(), this.rng()]);
         if (this.params.connectivityType === CONNECTIVITY_TYPE.DELAUNAY) {
