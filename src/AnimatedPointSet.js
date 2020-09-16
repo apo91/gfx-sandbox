@@ -30,6 +30,7 @@ class AnimatedPointSet {
             motionType: MOTION_TYPE.DIRECTION_CHANGE,
             maxVelocity: 0,
             maxOffset: 0,
+            background: "rgba(0, 0, 0, 1)",
             strokeWidth: 0.25,
             strokeColor: "rgba(255, 255, 255, 1)",
             mapLineLengthToProps: false,
@@ -59,6 +60,7 @@ class AnimatedPointSet {
             directions: null,
             offsets: null,
             triangles: null,
+            fillStyle: null,
             strokeStyle: null,
         };
     }
@@ -99,6 +101,20 @@ class AnimatedPointSet {
                 this.state.triangles = Delaunay.triangulate(this.state.points);
             }
         }, [this.params.connectivityType]);
+        useEffect(() => {
+            if (typeof this.params.background === "string") {
+                this.state.fillStyle = this.params.background;
+            } else {
+                const w = context.canvas.width;
+                const h = context.canvas.height;
+                const [x0, y0, x1, y1] = this.params.background.direction;
+                const gradient = context.createLinearGradient(x0 * w, y0 * h, x1 * w, y1 * h);
+                for (const colorStop of this.params.background.colorStops) {
+                    gradient.addColorStop(colorStop[0], colorStop[1]);
+                }
+                this.state.fillStyle = gradient;
+            }
+        }, [this.params.background]);
         useEffect(() => {
             if (typeof this.params.strokeColor === "string") {
                 this.state.strokeStyle = this.params.strokeColor;
@@ -176,7 +192,8 @@ class AnimatedPointSet {
         this.state.width = w;
         this.state.height = h;
         this.state.aspectRatio = w / h;
-        context.clearRect(0, 0, w, h);
+        context.fillStyle = this.state.fillStyle;
+        context.fillRect(0, 0, w, h);
         context.lineCap = "round";
         context.lineWidth = this.params.strokeWidth;
         context.strokeStyle = this.state.strokeStyle;
