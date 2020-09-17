@@ -30,9 +30,10 @@ class AnimatedPointSet {
             motionType: MOTION_TYPE.DIRECTION_CHANGE,
             maxVelocity: 0,
             maxOffset: 0,
-            background: "rgba(0, 0, 0, 1)",
+            overscaleFactor: 1,
             strokeWidth: 0.25,
             strokeColor: "rgba(255, 255, 255, 1)",
+            background: "rgba(0, 0, 0, 1)",
             mapLineLengthToProps: false,
             minOpacity: 0,
             maxOpacity: 0,
@@ -172,6 +173,10 @@ class AnimatedPointSet {
         this.state.width = w;
         this.state.height = h;
         this.state.aspectRatio = w / h;
+        const overscaleDelta = (this.params.overscaleFactor - 1) / 2;
+        context.save();
+        context.translate(-w * overscaleDelta, -h * overscaleDelta);
+        context.scale(this.params.overscaleFactor, this.params.overscaleFactor);
         context.fillStyle = this.state.fillStyle;
         context.fillRect(0, 0, w, h);
         context.lineCap = "round";
@@ -251,6 +256,7 @@ class AnimatedPointSet {
                 0, 2 * Math.PI, false);
             context.stroke();
         }
+        context.restore();
     };
     conformPointToShape(inputPoint, inputPointOffset, resultPointRef) {
         let isSticky = false;

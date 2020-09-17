@@ -30,9 +30,10 @@ const paramsUI = new ParamsUI({
             maxVelocity: { type: "number", min: 0, max: 0.05, step: 0.001, initial: 0.025 },
         },
         {
-            background: { type: "color", initial: "rgba(0, 0, 0, 1)" },
+            overscaleFactor: { type: "number", min: 1, max: 4, step: 0.01, initial: 1 },
             strokeWidth: { type: "number", min: 0.1, max: 5, step: 0.001, initial: 0.25 },
             strokeColor: { type: "color", initial: "rgba(255, 255, 255, 1)" },
+            background: { type: "color", initial: "rgba(0, 0, 0, 1)" },
         },
         {
             mapLineLengthToProps: { type: "boolean", initial: true },
