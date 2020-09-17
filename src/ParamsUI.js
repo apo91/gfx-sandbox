@@ -201,12 +201,14 @@ class ParamsUI {
                                     colorInputElem.style.display = "initial";
                                     gradientDirectionInputElem.style.display = "none";
                                     gradientPickerElem.style.display = "none";
+                                    colorInputElem.dispatchEvent(new Event("change"));
                                     break;
                                 }
                                 case "GRADIENT": {
                                     colorInputElem.style.display = "none";
                                     gradientDirectionInputElem.style.display = "initial";
                                     gradientPickerElem.style.display = "initial";
+                                    handleGradientPropertyChange();
                                     break;
                                 }
                             }
@@ -316,6 +318,9 @@ class ParamsUI {
                         case "string": {
                             paramElems.jscolor.fromString(paramValue);
                             paramElems.colorTypeSelect.value = "COLOR";
+                            paramElems.colorInput.style.display = "initial";
+                            paramElems.gradientDirectionInput.style.display = "none";
+                            paramElems.gradientColorStopsPicker.style.display = "none";
                             break;
                         }
                         case "object": {
@@ -324,10 +329,12 @@ class ParamsUI {
                                 paramElems.grapick.addHandler(Math.floor(colorStop[0] * 100), colorStop[1]);
                             }
                             paramElems.colorTypeSelect.value = "GRADIENT";
+                            paramElems.colorInput.style.display = "none";
+                            paramElems.gradientDirectionInput.style.display = "initial";
+                            paramElems.gradientColorStopsPicker.style.display = "initial";
                             break;
                         }
                     }
-                    paramElems.colorTypeSelect.dispatchEvent(new Event("change"));
                     break;
                 }
             }
