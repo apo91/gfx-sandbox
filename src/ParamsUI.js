@@ -57,6 +57,7 @@ class ParamsUI {
         applySeedButton.innerHTML = "Apply";
         applySeedButton.style.width = "48%";
         applySeedButton.addEventListener("click", () => {
+            this.randomizeParams(seedInputElem.value);
             options.onApplySeed(seedInputElem.value);
             this.invalidate();
         });
@@ -193,6 +194,7 @@ class ParamsUI {
                         groupContainer.insertAdjacentElement("beforeend", gradientDirectionInputElem);
                         gradientPickerElem.id = id + "-gp";
                         gradientPickerElem.style.display = colorTypeSelectElem.value === "GRADIENT" ? "initial" : "none";
+                        gradientPickerElem.style.marginBottom = "8px";
                         gp.on("change", handleGradientPropertyChange);
                         groupContainer.insertAdjacentElement("beforeend", gradientPickerElem);
                         colorTypeSelectElem.addEventListener("change", () => {
