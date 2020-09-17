@@ -1,6 +1,19 @@
 const ParamsUI_LABEL_COLOR = "floralwhite";
 const ParamsUI_GROUP_PADDING = "10px";
 
+const ParamsUI_GRADIENT_DIRECTIONS = [
+    [0, 0, 1, 1], [1, 1, 0, 0],
+    [0, 0, 1, 0], [1, 0, 0, 0],
+    [0, 0, 0, 1], [0, 1, 0, 0],
+    [0, 1, 1, 0], [1, 0, 0, 1]
+];
+
+const ParamsUI_rollColor = (rng) =>
+    "rgba("
+    + Math.floor(rng() * 255) + ", "
+    + Math.floor(rng() * 255) + ", "
+    + Math.floor(rng() * 255) + ", 1)";
+
 let ParamsUI_instanceCounter = 0;
 let ParamsUI_paramsContainer = null;
 
@@ -142,27 +155,26 @@ class ParamsUI {
                         break;
                     }
                     case "color": {
-                        const selectElem = document.createElement("SELECT");
+                        const colorTypeSelectElem = document.createElement("SELECT");
                         for (const option of ["COLOR", "GRADIENT"]) {
                             const optionElem = document.createElement("OPTION");
                             optionElem.setAttribute("value", option);
                             optionElem.innerHTML = option;
-                            selectElem.insertAdjacentElement("beforeend", optionElem);
+                            colorTypeSelectElem.insertAdjacentElement("beforeend", optionElem);
                         }
-                        selectElem.setAttribute("value", "COLOR");
-                        selectElem.style.marginBottom = "8px";
-                        groupContainer.insertAdjacentElement("beforeend", selectElem);
-
+                        colorTypeSelectElem.setAttribute("value", "COLOR");
+                        colorTypeSelectElem.style.marginBottom = "8px";
+                        groupContainer.insertAdjacentElement("beforeend", colorTypeSelectElem);
                         const colorInputElem = document.createElement("INPUT");
                         colorInputElem.id = id + "-jscolor";
-                        colorInputElem.setAttribute("data-jscolor", "");
                         colorInputElem.value = paramSpec.initial;
                         colorInputElem.style.marginBottom = "8px";
-                        colorInputElem.style.display = selectElem.value === "COLOR" ? "initial" : "none";
+                        colorInputElem.style.display = colorTypeSelectElem.value === "COLOR" ? "initial" : "none";
                         colorInputElem.addEventListener("change", () => {
                             this.targetObject[paramName] = colorInputElem.value;
                             this.invalidate();
                         });
+                        const jsc = new JSColor(colorInputElem);
                         groupContainer.insertAdjacentElement("beforeend", colorInputElem);
                         const gradientDirectionInputElem = document.createElement("INPUT");
                         const gradientPickerElem = document.createElement("DIV");
@@ -176,15 +188,15 @@ class ParamsUI {
                         gradientDirectionInputElem.id = id + "-direction";
                         gradientDirectionInputElem.value = "0 0 1 0";
                         gradientDirectionInputElem.style.marginBottom = "8px";
-                        gradientDirectionInputElem.style.display = selectElem.value === "COLOR" ? "none" : "initial";
+                        gradientDirectionInputElem.style.display = colorTypeSelectElem.value === "COLOR" ? "none" : "initial";
                         gradientDirectionInputElem.addEventListener("change", handleGradientPropertyChange);
                         groupContainer.insertAdjacentElement("beforeend", gradientDirectionInputElem);
                         gradientPickerElem.id = id + "-gp";
-                        gradientPickerElem.style.display = selectElem.value === "GRADIENT" ? "initial" : "none";
+                        gradientPickerElem.style.display = colorTypeSelectElem.value === "GRADIENT" ? "initial" : "none";
                         gp.on("change", handleGradientPropertyChange);
                         groupContainer.insertAdjacentElement("beforeend", gradientPickerElem);
-                        selectElem.addEventListener("change", () => {
-                            switch (selectElem.value) {
+                        colorTypeSelectElem.addEventListener("change", () => {
+                            switch (colorTypeSelectElem.value) {
                                 case "COLOR": {
                                     colorInputElem.style.display = "initial";
                                     gradientDirectionInputElem.style.display = "none";
@@ -200,7 +212,9 @@ class ParamsUI {
                             }
                         });
                         this.paramElemsByName[paramName] = {
+                            colorTypeSelect: colorTypeSelectElem,
                             colorInput: colorInputElem,
+                            jscolor: jsc,
                             gradientDirectionInput: gradientDirectionInputElem,
                             gradientColorStopsPicker: gradientPickerElem,
                             grapick: gp,
@@ -249,17 +263,24 @@ class ParamsUI {
                     break;
                 }
                 case "color": {
-                    this.targetObject[paramName] = "rgba("
-                        + Math.floor(rng() * 255) + ", "
-                        + Math.floor(rng() * 255) + ", "
-                        + Math.floor(rng() * 255) + ", 1)";
+                    if (rng() > 0.5) {
+                        this.targetObject[paramName] = ParamsUI_rollColor(rng);
+                    } else {
+                        const colorStopsCount = 2 + Math.floor(rng() * 3);
+                        const colorStopsInterval = 1 / colorStopsCount;
+                        this.targetObject[paramName] = {
+                            direction: ParamsUI_GRADIENT_DIRECTIONS[
+                                Math.floor(rng() * ParamsUI_GRADIENT_DIRECTIONS.length)
+                            ],
+                            colorStops: Array.from(
+                                { length: colorStopsCount },
+                                (_, i) => [colorStopsInterval * i, ParamsUI_rollColor(rng)]
+                            ),
+                        };
+                    }
                     break;
                 }
             }
-            // this.targetObject[paramName] = {
-            //     direction: gradientDirectionInputElem.value.split(" ").map(s => +s.trim()),
-            //     colorStops: gp.getHandlers().map(h => [h.getPosition() / 100, h.getColor()]),
-            // };
         }
     }
     invalidate() {
@@ -293,18 +314,20 @@ class ParamsUI {
                 case "color": {
                     switch (typeof paramValue) {
                         case "string": {
-                            paramElems.colorInput.style.display = "initial";
-                            paramElems.gradientDirectionInput.style.display = "none";
-                            paramElems.gradientColorStopsPicker.style.display = "none";
+                            paramElems.jscolor.fromString(paramValue);
+                            paramElems.colorTypeSelect.value = "COLOR";
                             break;
                         }
                         case "object": {
-                            paramElems.colorInput.style.display = "none";
-                            paramElems.gradientDirectionInput.style.display = "initial";
-                            paramElems.gradientColorStopsPicker.style.display = "initial";
+                            paramElems.grapick.clear();
+                            for (const colorStop of paramValue.colorStops) {
+                                paramElems.grapick.addHandler(Math.floor(colorStop[0] * 100), colorStop[1]);
+                            }
+                            paramElems.colorTypeSelect.value = "GRADIENT";
                             break;
                         }
                     }
+                    paramElems.colorTypeSelect.dispatchEvent(new Event("change"));
                     break;
                 }
             }
