@@ -35,7 +35,7 @@ const paramsUI = new ParamsUI({
             maxVelocity: { type: "number", min: 0, max: 0.05, step: 0.001, initial: 0.025 },
         },
         {
-            overscaleFactor: { type: "number", min: 1, max: 4, step: 0.01, initial: 1 },
+            overscaleFactor: { type: "number", min: 1, max: 4, step: 0.01, initial: 1, randomize: false },
             strokeWidth: { type: "number", min: 0.1, max: 5, step: 0.001, initial: 0.25 },
             strokeColor: { type: "color", initial: "rgba(255, 255, 255, 1)" },
             background: { type: "color", initial: "rgba(0, 0, 0, 1)" },
@@ -59,9 +59,9 @@ const paramsUI = new ParamsUI({
             conformCircleStickiness:
                 { predicate: conformToShapeIsCircle, type: "number", min: 0, max: 0.1, step: 0.001, initial: 0.05, },
             conformCircleCenterX:
-                { predicate: conformToShapeIsCircle, type: "number", min: 0, max: 1, step: 0.001, initial: 0.5, },
+                { predicate: conformToShapeIsCircle, type: "number", min: 0, max: 1, step: 0.001, initial: 0.5, randomize: false, },
             conformCircleCenterY:
-                { predicate: conformToShapeIsCircle, type: "number", min: 0, max: 1, step: 0.001, initial: 0.5, },
+                { predicate: conformToShapeIsCircle, type: "number", min: 0, max: 1, step: 0.001, initial: 0.5, randomize: false, },
             conformCutStickyVertices:
                 { predicate: conformToShapeIsCircle, type: "boolean", initial: true, },
         }
