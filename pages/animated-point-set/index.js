@@ -1,6 +1,11 @@
+import seedrandom from "seedrandom";
+import { ParamsUI } from "../../src/ParamsUI";
+import { AnimatedPointSet } from "../../src/AnimatedPointSet";
+import { restartHooks } from "../../src/hooks";
+
 const initialSeed = Math.floor(Math.random() * 1000000).toString();
 
-const animatedPointSet = new AnimatedPointSet(new Math.seedrandom(initialSeed));
+const animatedPointSet = new AnimatedPointSet(seedrandom(initialSeed));
 
 const conformToShapeIsCircle = params => params.conformToShape === "CIRCLE";
 

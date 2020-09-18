@@ -1,11 +1,11 @@
 let currentHookIndex = 0;
 let hookDependenciesByIndex = [];
 
-const restartHooks = () => {
+export const restartHooks = () => {
     currentHookIndex = 0;
 }
 
-const useEffect = (fn, currentDeps) => {
+export const useEffect = (fn, currentDeps) => {
     if (hookDependenciesByIndex.length <= currentHookIndex) {
         hookDependenciesByIndex.push(currentDeps);
         fn();

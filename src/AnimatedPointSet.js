@@ -1,3 +1,7 @@
+import seedrandom from "seedrandom";
+import Delaunay from "delaunay-fast";
+import { useEffect } from "../src/hooks";
+
 const CONNECTIVITY_TYPE = {
     DELAUNAY: "DELAUNAY",
     COMPLETE_GRAPH: "COMPLETE_GRAPH",
@@ -18,7 +22,7 @@ const CONFORM_SHAPE_TYPE = {
 const clamp = (val, lo, hi) =>
     val < lo ? lo : val > hi ? hi : val;
 
-class AnimatedPointSet {
+export class AnimatedPointSet {
     constructor(rng) {
         this.rng = rng;
         this.tempArray1 = [0, 0];
@@ -66,7 +70,7 @@ class AnimatedPointSet {
         };
     }
     randomize(seed) {
-        this.rng = new Math.seedrandom(seed);
+        this.rng = seedrandom(seed);
         this.state.pointsCount = Math.floor(3 + this.rng() * this.params.maxPoints - 3);
         this.state.points = Array.from({ length: this.state.pointsCount }, () => [this.rng(), this.rng()]);
         if (this.params.connectivityType === CONNECTIVITY_TYPE.DELAUNAY) {
