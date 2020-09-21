@@ -64,7 +64,7 @@ animatedPointSet.params.maxOffset = 0;
 animatedPointSet.params.overscaleFactor = 1;
 animatedPointSet.params.conformCircleCenterX = 0.5;
 animatedPointSet.params.conformCircleCenterY = 0.5;
-animatedPointSet.params.conformCircleStickiness = 0.01; // 0.049;
+animatedPointSet.params.conformCircleStickiness = 0.04; // 0.049;
 animatedPointSet.params.strokeWidth = 2;
 // 1600671467754
 // 1600671563098
@@ -97,9 +97,10 @@ const tick = () => {
     // prevTickTimestamp = currentTickTimestamp;
     // animatedPointSet.params.overscaleFactor = 0.75 + 0.5 * (0.5 + Math.sin(time + Math.PI) / 2);
 
+    const a = 0.525;// 0.625;
     animatedPointSet.params.conformCirclePower = isCursorInsideCircle
-        ? 0.925 + 0.05 * (0.5 + Math.sin(2 * time - 0.5 * Math.PI) / 2)
-        : 0.925;
+        ? a + 0.05 * (0.5 + Math.sin(2 * time - 0.5 * Math.PI) / 2)
+        : a;
 
     // console.log(0.203 + 0.203 * (0.5 + Math.sin(delta) / 2));
     // animatedPointSet.tick(delta);
