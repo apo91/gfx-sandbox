@@ -1,4 +1,3 @@
-import seedrandom from "seedrandom";
 import Grapick from "grapick";
 import "grapick/dist/grapick.min.css";
 import "@eastdesire/jscolor";
@@ -6,25 +5,13 @@ import "@eastdesire/jscolor";
 const LABEL_COLOR = "floralwhite";
 const GROUP_PADDING = "10px";
 
-const GRADIENT_DIRECTIONS = [
-    [0, 0, 1, 1], [1, 1, 0, 0],
-    [0, 0, 1, 0], [1, 0, 0, 0],
-    [0, 0, 0, 1], [0, 1, 0, 0],
-    [0, 1, 1, 0], [1, 0, 0, 1]
-];
-
-const rollColor = (rng) =>
-    "rgba("
-    + Math.floor(rng() * 255) + ", "
-    + Math.floor(rng() * 255) + ", "
-    + Math.floor(rng() * 255) + ", 1)";
-
 let instanceCounter = 0;
 let paramsContainer = null;
 
 export class ParamsUI {
     constructor(options) {
-        this.targetObject = options.target;
+        this.params = options.params;
+        this.store = options.store;
         this.paramElemsByName = {};
         this.paramSpecByName = {};
         if (!paramsContainer) {
@@ -62,7 +49,6 @@ export class ParamsUI {
         applySeedButton.innerHTML = "Apply";
         applySeedButton.style.width = "48%";
         applySeedButton.addEventListener("click", () => {
-            this.randomizeParams(seedInputElem.value);
             options.onApplySeed(seedInputElem.value);
             this.invalidate();
         });
@@ -73,14 +59,13 @@ export class ParamsUI {
         randomizeSeedButton.addEventListener("click", () => {
             const newSeed = Math.floor(Date.now() + Math.random() * 1000000).toString();
             seedInputElem.value = newSeed;
-            this.randomizeParams(newSeed);
             options.onApplySeed(newSeed);
             this.invalidate();
         });
         seedButtonsContainer.insertAdjacentElement("beforeend", randomizeSeedButton);
         randomizationGroupContainer.insertAdjacentElement("beforeend", seedButtonsContainer);
         paramsContainer.insertAdjacentElement("beforeend", randomizationGroupContainer);
-        for (const paramsGroup of options.params) {
+        for (const paramsGroup of options.params.model) {
             const groupContainer = document.createElement("DIV");
             groupContainer.style.display = "flex";
             groupContainer.style.flexDirection = "column";
@@ -93,7 +78,7 @@ export class ParamsUI {
                     .filter(w => w.length > 0);
                 const paramSpec = paramsGroup[paramName];
                 this.paramSpecByName[paramName] = paramSpec;
-                this.targetObject[paramName] = paramSpec.initial;
+                this.store[paramName] = paramSpec.initial;
                 const id = "paramsui" + instanceCounter + "-" + nameWords.join("-");
                 const labelElem = document.createElement("LABEL");
                 labelElem.setAttribute("for", id);
@@ -113,7 +98,7 @@ export class ParamsUI {
                         inputElem.setAttribute("value", paramSpec.initial);
                         inputElem.style.marginBottom = "8px";
                         inputElem.addEventListener("change", () => {
-                            this.targetObject[paramName] = inputElem.value;
+                            this.store[paramName] = inputElem.value;
                             this.invalidate();
                         });
                         groupContainer.insertAdjacentElement("beforeend", inputElem);
@@ -135,7 +120,7 @@ export class ParamsUI {
                         selectElem.setAttribute("value", paramSpec.initial);
                         selectElem.style.marginBottom = "8px";
                         selectElem.addEventListener("change", () => {
-                            this.targetObject[paramName] = selectElem.value;
+                            this.store[paramName] = selectElem.value;
                             this.invalidate();
                         });
                         groupContainer.insertAdjacentElement("beforeend", selectElem);
@@ -151,7 +136,7 @@ export class ParamsUI {
                         inputElem.checked = paramSpec.initial;
                         inputElem.style.marginBottom = "8px";
                         inputElem.addEventListener("change", () => {
-                            this.targetObject[paramName] = inputElem.checked;
+                            this.store[paramName] = inputElem.checked;
                             this.invalidate();
                         });
                         groupContainer.insertAdjacentElement("beforeend", inputElem);
@@ -177,7 +162,7 @@ export class ParamsUI {
                         colorInputElem.style.marginBottom = "8px";
                         colorInputElem.style.display = colorTypeSelectElem.value === "COLOR" ? "initial" : "none";
                         colorInputElem.addEventListener("change", () => {
-                            this.targetObject[paramName] = colorInputElem.value;
+                            this.store[paramName] = colorInputElem.value;
                             this.invalidate();
                         });
                         const jsc = new window.JSColor(colorInputElem);
@@ -186,7 +171,7 @@ export class ParamsUI {
                         const gradientPickerElem = document.createElement("DIV");
                         const gp = new Grapick({ el: gradientPickerElem });
                         const handleGradientPropertyChange = () => {
-                            this.targetObject[paramName] = {
+                            this.store[paramName] = {
                                 direction: gradientDirectionInputElem.value.split(" ").map(s => +s.trim()),
                                 colorStops: gp.getHandlers().map(h => [h.getPosition() / 100, h.getColor()]),
                             };
@@ -250,57 +235,15 @@ export class ParamsUI {
         options.onApplySeed(options.initialSeed);
         this.invalidate();
     }
-    randomizeParams(seed) {
-        const rng = seedrandom(seed);
-        for (const paramName in this.paramSpecByName) {
-            const paramSpec = this.paramSpecByName[paramName];
-            if (paramSpec.randomize === false)
-                continue;
-            switch (paramSpec.type) {
-                case "number": {
-                    this.targetObject[paramName] = paramSpec.min +
-                        paramSpec.step * Math.floor(rng() * (paramSpec.max - paramSpec.min) / paramSpec.step);
-                    break;
-                }
-                case "variant": {
-                    this.targetObject[paramName] =
-                        paramSpec.options[Math.floor(rng() * paramSpec.options.length)];
-                    break;
-                }
-                case "boolean": {
-                    this.targetObject[paramName] = rng() > 0.5;
-                    break;
-                }
-                case "color": {
-                    if (rng() > 0.5) {
-                        this.targetObject[paramName] = rollColor(rng);
-                    } else {
-                        const colorStopsCount = 2 + Math.floor(rng() * 3);
-                        const colorStopsInterval = 1 / colorStopsCount;
-                        this.targetObject[paramName] = {
-                            direction: GRADIENT_DIRECTIONS[
-                                Math.floor(rng() * GRADIENT_DIRECTIONS.length)
-                            ],
-                            colorStops: Array.from(
-                                { length: colorStopsCount },
-                                (_, i) => [colorStopsInterval * i, rollColor(rng)]
-                            ),
-                        };
-                    }
-                    break;
-                }
-            }
-        }
-    }
     invalidate() {
-        for (const paramName in this.targetObject) {
+        for (const paramName in this.store) {
             const paramSpec = this.paramSpecByName[paramName];
             const paramElems = this.paramElemsByName[paramName];
             if (!paramElems)
                 continue;
-            const paramValue = this.targetObject[paramName];
+            const paramValue = this.store[paramName];
             const predicate = paramSpec.predicate;
-            const displayStyle = (!predicate || predicate(this.targetObject)) ? "initial" : "none";
+            const displayStyle = (!predicate || predicate(this.store)) ? "initial" : "none";
             switch (paramSpec.type) {
                 case "number": {
                     paramElems.numberInput.value = paramValue;

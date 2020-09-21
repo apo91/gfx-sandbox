@@ -23,8 +23,8 @@ const clamp = (val, lo, hi) =>
     val < lo ? lo : val > hi ? hi : val;
 
 export class AnimatedPointSet {
-    constructor(rng) {
-        this.rng = rng;
+    constructor() {
+        this.rng = seedrandom(Date.now());
         this.tempArray1 = [0, 0];
         this.tempArray2 = [0, 0];
         this.tempArray3 = [0, 0];
