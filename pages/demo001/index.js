@@ -2,6 +2,7 @@ import { Params } from "../../src/Params";
 import { AnimatedPointSet } from "../../src/AnimatedPointSet";
 
 const animatedPointSet = new AnimatedPointSet();
+const animatedPointSetBg = new AnimatedPointSet();
 
 const params = new Params([
     {
@@ -57,54 +58,115 @@ const params = new Params([
     }
 ]);
 
-// 1600407563912
 const seed = "1600407563912";
+
 params.randomize(seed, animatedPointSet.params);
 animatedPointSet.params.maxOffset = 0;
 animatedPointSet.params.overscaleFactor = 1;
 animatedPointSet.params.conformCircleCenterX = 0.5;
 animatedPointSet.params.conformCircleCenterY = 0.5;
-animatedPointSet.params.conformCircleStickiness = 0.04; // 0.049;
+animatedPointSet.params.conformCircleStickiness = 0.04;
 animatedPointSet.params.strokeWidth = 2;
-// 1600671467754
-// 1600671563098
 animatedPointSet.randomize(seed);
-// animatedPointSet.randomize("1600671467754");
 
-// console.log(animatedPointSet.params.conformCircleStickiness);
+params.randomize(seed, animatedPointSetBg.params);
+animatedPointSetBg.params.maxOffset = 0;
+animatedPointSetBg.params.overscaleFactor = 1.5;
+animatedPointSetBg.params.conformToShape = "NONE";
+animatedPointSetBg.params.connectivityType = "DELAUNAY";
+animatedPointSetBg.params.background = "rgba(0, 0, 0, 0)";
+// animatedPointSetBg.params.strokeColor = "rgba(196, 122, 73, 1)";
+animatedPointSetBg.params.strokeColor = animatedPointSet.params.strokeColor;
+animatedPointSetBg.params.strokeWidth = 0.5;
+animatedPointSetBg.randomize(seed);
+
+console.log(animatedPointSet.params.strokeColor);
 
 const canvas = document.querySelector("canvas");
+const offscreenCanvas = document.createElement("canvas");
+
+const context = canvas.getContext("2d");
+const offscreenContext = offscreenCanvas.getContext("2d");
+
+offscreenContext.font = "20px serif";
+const textDeltaX = offscreenContext.measureText("demo001").width * 1.3;
 
 const resizeCanvas = () => {
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
     canvas.style.width = window.innerWidth + "px";
     canvas.style.height = window.innerHeight + "px";
+    // offscreenCanvas.width = canvas.width;
+    // offscreenCanvas.height = canvas.height;
+    // // offscreenContext.clearRect(0, 0, canvas.width, canvas.height);
+    // offscreenContext.fillStyle = animatedPointSet.state.strokeStyle;
+    // for (let y = 10; y < canvas.height + 60; y += 30) {
+    //     for (let x = ((y - 10) % 60 === 0 ? -25 : 0); x < canvas.width; x += textDeltaX) {
+    //         offscreenContext.font = "20px serif";
+    //         offscreenContext.fillText("demo001", x, y);
+    //     }
+    // }
 }
 
-const context = canvas.getContext("2d");
+const MIN_FONT_ALPHA = 0.6;
+
+const theBeginningOfTime = Date.now();
 
 let isCursorInsideCircle = false;
-let lastCursorEntryTimestamp = Date.now();
+let lastCursorEntryTimestamp = theBeginningOfTime;
+let lastCursorExitTimestamp = theBeginningOfTime;
+let currentFontAlpha = 0;
+let lastMinFontAlpha = 1;
+let lastMaxFontAlpha = MIN_FONT_ALPHA;
 
 const tick = () => {
-
-    // if (document.body.style.cursor) {
-    //     document.body.style.cursor = "pointer";
-    // }
-    // const currentTickTimestamp = Date.now();
-    const time = (Date.now() - lastCursorEntryTimestamp) / 1000; // (currentTickTimestamp - prevTickTimestamp) / 1000;
-    // prevTickTimestamp = currentTickTimestamp;
-    // animatedPointSet.params.overscaleFactor = 0.75 + 0.5 * (0.5 + Math.sin(time + Math.PI) / 2);
-
-    const a = 0.525;// 0.625;
+    const w = context.canvas.width;
+    const h = context.canvas.height;
+    const now = Date.now();
+    const globalTime = (now - theBeginningOfTime) / 1000;
+    const cursorStatusTime = isCursorInsideCircle
+        ? (now - lastCursorEntryTimestamp) / 1000
+        : (now - lastCursorExitTimestamp) / 1000;
+    context.fillStyle = "rgba(196, 122, 73, 1)";
+    context.fillRect(0, 0, w, h);
+    context.fillStyle = animatedPointSet.state.strokeStyle;
+    // context.globalAlpha = 0.1;
+    // animatedPointSetBg.draw(context);
+    // context.globalAlpha = 1;
+    context.save();
+    currentFontAlpha = isCursorInsideCircle
+        ? Math.max(MIN_FONT_ALPHA, lastMaxFontAlpha - cursorStatusTime)
+        : Math.min(1, Math.max(lastMinFontAlpha, cursorStatusTime));
+    // currentFontAlpha = Math.abs(currentFontAlpha - potentialFontAlpha) > 0.1
+    //     ? (currentFontAlpha + potentialFontAlpha) / 2
+    //     : potentialFontAlpha;
+    context.globalAlpha = currentFontAlpha;
+    // context.translate(0, (-globalTime * 40) % 60);
+    // context.drawImage(offscreenCanvas, 0, 0);
+    let textRowIndex = 0;
+    for (let y = 10 + (-globalTime * 20) % 60; y < h + 30; y += 30) {
+        const offsetX = textRowIndex % 2 === 0 ? -25 : 0;
+        for (let x = offsetX; x < w; x += textDeltaX) {
+            context.font = "20px serif";
+            context.fillText("demo001", x, y);
+        }
+        textRowIndex++;
+    }
+    // animatedPointSetBg.state.strokeStyle = animatedPointSet.state.strokeStyle;
+    context.restore();
+    context.beginPath();
+    context.arc(
+        animatedPointSet.params.conformCircleCenterX * w,
+        animatedPointSet.params.conformCircleCenterY * h,
+        animatedPointSet.params.conformCircleRadius * Math.min(w, h),
+        0, 2 * Math.PI, false);
+    context.save();
+    context.clip();
     animatedPointSet.params.conformCirclePower = isCursorInsideCircle
-        ? a + 0.05 * (0.5 + Math.sin(2 * time - 0.5 * Math.PI) / 2)
-        : a;
-
-    // console.log(0.203 + 0.203 * (0.5 + Math.sin(delta) / 2));
-    // animatedPointSet.tick(delta);
+        ? 0.525 + 0.05 * (0.5 + Math.sin(2 * cursorStatusTime - 0.5 * Math.PI) / 2)
+        : 0.525;
     animatedPointSet.draw(context);
+    context.restore();
     requestAnimationFrame(tick);
 };
 
@@ -125,10 +187,13 @@ canvas.addEventListener("mousemove", (event) => {
         if (!isCursorInsideCircle) {
             isCursorInsideCircle = true;
             lastCursorEntryTimestamp = Date.now();
+            lastMaxFontAlpha = currentFontAlpha;
             document.body.style.cursor = "pointer";
         }
-    } else {
+    } else if (isCursorInsideCircle) {
         isCursorInsideCircle = false;
+        lastCursorExitTimestamp = Date.now();
+        lastMinFontAlpha = currentFontAlpha;
         document.body.style.cursor = "initial";
     }
 });
