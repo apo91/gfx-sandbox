@@ -47,7 +47,7 @@ const params = new Params([
             initial: "NONE",
         },
         conformCircleStrokeWidth:
-            { predicate: conformToShapeIsCircle, type: "number", min: 0.1, max: 5, step: 0.001, initial: 0.25, randomize: false },
+            { predicate: conformToShapeIsCircle, type: "number", min: 0.1, max: 5, step: 0.001, initial: 0.25 },
         conformCircleRadius:
             { predicate: conformToShapeIsCircle, type: "number", min: 0, max: 0.5, step: 0.001, initial: 0.1, },
         conformCirclePower:
@@ -55,9 +55,9 @@ const params = new Params([
         conformCircleStickiness:
             { predicate: conformToShapeIsCircle, type: "number", min: 0, max: 0.1, step: 0.001, initial: 0.05, },
         conformCircleCenterX:
-            { predicate: conformToShapeIsCircle, type: "number", min: 0, max: 1, step: 0.001, initial: 0.5, randomize: true, },
+            { predicate: conformToShapeIsCircle, type: "number", min: 0, max: 1, step: 0.001, initial: 0.5, randomize: false, },
         conformCircleCenterY:
-            { predicate: conformToShapeIsCircle, type: "number", min: 0, max: 1, step: 0.001, initial: 0.5, randomize: true, },
+            { predicate: conformToShapeIsCircle, type: "number", min: 0, max: 1, step: 0.001, initial: 0.5, randomize: false, },
         conformCutStickyVertices:
             { predicate: conformToShapeIsCircle, type: "boolean", initial: true, },
     }
