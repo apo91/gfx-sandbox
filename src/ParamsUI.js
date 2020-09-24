@@ -227,7 +227,7 @@ export class ParamsUI {
         const dumpParamsButton = document.createElement("BUTTON");
         dumpParamsButton.innerHTML = "Dump params (JSON)";
         dumpParamsButton.addEventListener("click", () => {
-            console.log(JSON.stringify(options.target, null, 4));
+            console.log(JSON.stringify(this.store, null, 4));
         });
         groupContainer.insertAdjacentElement("beforeend", dumpParamsButton);
         paramsContainer.insertAdjacentElement("beforeend", groupContainer);
