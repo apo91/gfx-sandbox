@@ -46,6 +46,8 @@ const params = new Params([
             options: ["NONE", "CIRCLE", "RECTANGLE"],
             initial: "NONE",
         },
+        conformCircleStrokeWidth:
+            { predicate: conformToShapeIsCircle, type: "number", min: 0.1, max: 5, step: 0.001, initial: 0.25, randomize: false },
         conformCircleRadius:
             { predicate: conformToShapeIsCircle, type: "number", min: 0, max: 0.5, step: 0.001, initial: 0.1, },
         conformCirclePower:

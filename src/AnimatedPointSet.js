@@ -250,8 +250,9 @@ export class AnimatedPointSet {
             }
         }
         if (this.params.conformToShape === CONFORM_SHAPE_TYPE.CIRCLE) {
-            context.lineWidth = 4;
+            context.lineWidth = this.params.conformCircleStrokeWidth;
             context.strokeStyle = this.params.strokeColor;
+            context.globalAlpha = 1;
             context.beginPath();
             context.arc(
                 this.params.conformCircleCenterX * w,
