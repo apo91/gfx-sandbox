@@ -9,7 +9,8 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "aps": "parcel ./pages/animated-point-set/index.html -d ./pages/animated-point-set/dist",
-    "demo001": "parcel ./pages/demo001/index.html -d ./pages/demo001/dist"
+    "demo001": "parcel ./pages/demo001/index.html -d ./pages/demo001/dist",
+    "demo001:build": "parcel build ./pages/demo001/index.html -d ./pages/demo001/dist"
   },
   "repository": {
     "type": "git",
