@@ -2,18 +2,18 @@ import seedrandom from "seedrandom";
 import Delaunay from "delaunay-fast";
 import { useEffect } from "../src/hooks";
 
-const CONNECTIVITY_TYPE = {
+export const CONNECTIVITY_TYPE = {
     DELAUNAY: "DELAUNAY",
     COMPLETE_GRAPH: "COMPLETE_GRAPH",
 };
 
-const MOTION_TYPE = {
+export const MOTION_TYPE = {
     OFFSET_CHANGE: "OFFSET_CHANGE",
     VELOCITY_CHANGE: "VELOCITY_CHANGE",
     DIRECTION_CHANGE: "DIRECTION_CHANGE",
 };
 
-const CONFORM_SHAPE_TYPE = {
+export const CONFORM_SHAPE_TYPE = {
     NONE: "NONE",
     CIRCLE: "CIRCLE",
     RECTANGLE: "RECTANGLE",
