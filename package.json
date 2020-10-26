@@ -12,7 +12,8 @@
     "demo001": "parcel ./pages/demo001/index.html -d ./pages/demo001/dist",
     "demo001:build": "parcel build ./pages/demo001/index.html -d ./pages/demo001/dist",
     "demo002": "parcel ./pages/demo002/index.html -d ./pages/demo002/dist",
-    "demo002:build": "parcel build ./pages/demo002/index.html -d ./pages/demo002/dist"
+    "demo002:build": "parcel build ./pages/demo002/index.html -d ./pages/demo002/dist",
+    "demo003": "parcel ./pages/demo003/index.html -d ./pages/demo003/dist"
   },
   "repository": {
     "type": "git",
@@ -32,6 +33,7 @@
   "dependencies": {
     "@eastdesire/jscolor": "^2.3.3",
     "delaunay-fast": "^1.0.1",
+    "gl-matrix": "^3.3.0",
     "grapick": "^0.1.9",
     "seedrandom": "^3.0.5"
   }

@@ -1,5 +1,5 @@
 import { AnimatedPointSet, CONNECTIVITY_TYPE, CONFORM_SHAPE_TYPE } from "../../src/AnimatedPointSet";
-import { distance } from "../../src/utils";
+import { distance2d } from "../../src/utils";
 
 const preset = {
     "maxPoints": 100,
@@ -80,7 +80,7 @@ const render = () => {
 };
 
 canvas.addEventListener("mousemove", (event) => {
-    textOpacity = 1 - (distance(event.offsetX, event.offsetY, cx - r / 16, cy + r / 3) / h);
+    textOpacity = 1 - (distance2d(event.offsetX, event.offsetY, cx - r / 16, cy + r / 3) / h);
 });
 
 window.addEventListener("resize", () => {
